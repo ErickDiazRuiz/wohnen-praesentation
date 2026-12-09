@@ -3,6 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
 <title>Wohnen in Deutschland: WG, Wohnheim oder alleine?</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;700&family=Barlow:wght@400;500;600&display=swap">
@@ -355,7 +358,7 @@ ul.tips{padding-left:20px}ul.tips li{margin-bottom:10px}
   <ul class="tips" id="tips"></ul>
 </section>
 
-<script src="vendor/mqtt-5.16.1.min.js"></script>
+<script src="vendor/mqtt-5.16.1.min.js?v=7"></script>
 <script>
 {
 /* ---------- Inhalt ---------- */
@@ -415,7 +418,6 @@ document.getElementById('tips').innerHTML=T.map(t=>`<li>${esc(t[0])}<br><span cl
 /* ---------- Folien + Sync ---------- */
 const slides=[...document.querySelectorAll('.slide')];
 let cur=0;
-try{const k=parseInt(localStorage.getItem('wohnen-slide'));if(k>=0&&k<N)cur=k}catch(e){}
 /* ---------- Live-Verbindung ----------
    Zwei Wege gleichzeitig, damit nichts ausfällt:
    1) MQTT über drei öffentliche Server (HiveMQ, EMQX, Mosquitto), Herzschlag jede Sekunde
@@ -436,7 +438,6 @@ function render(){
   document.getElementById('rNextB').disabled=cur===N-1;document.getElementById('rNextB').textContent=cur===N-1?'Ende':'Weiter ▶';
   const before=S.slice(0,cur).reduce((a,s)=>a+s.sec,0);
   document.getElementById('rPace').textContent=`Ziel: bis ${fmt(before+S[cur].sec)}`;
-  try{localStorage.setItem('wohnen-slide',cur)}catch(e){}
 }
 function go(n,local){
   n=Math.max(0,Math.min(N-1,n));
@@ -455,7 +456,7 @@ function hear(kind,val){
       if(Number.isInteger(s)&&Number.isInteger(n)&&n>=0&&n<N&&s>lastSeq){lastSeq=s;if(n!==cur){cur=n;render()}}
       pub('tv',String(cur));ntfy('t:'+cur)}
   }else if(role==='ctl'&&kind==='bye'){peerSeen=0}
-  else if(role==='ctl'&&kind==='tv'){const n=Number(val);if(!peerAlive())pub('ctl','1');peerSeen=Date.now();
+  else if(role==='ctl'&&kind==='tv'){const n=Number(val);if(!peerAlive()){pub('ctl','1');if(n===0&&cur>0&&peerSlide!==null){seq=Math.max(seq+1,Date.now());pendingUntil=Date.now()+2500;pub('cmd',seq+':'+cur)}}peerSeen=Date.now();
     if(Number.isInteger(n)&&n>=0&&n<N){peerSlide=n;if(Date.now()>pendingUntil&&n!==cur){cur=n;render()}}}
   status();
 }
