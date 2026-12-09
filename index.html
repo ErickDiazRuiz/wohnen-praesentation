@@ -114,27 +114,21 @@ table.cmp{width:100%;border-collapse:collapse;font-size:32px}
 .live.on i{background:#4cd27a}
 
 /* ---------- Fernbedienung ---------- */
-#remote{min-height:100dvh;background:#121418;color:#eceae4;padding-bottom:150px}
-.rtop{position:sticky;top:0;z-index:2;background:#121418ee;backdrop-filter:blur(6px);padding:12px 16px 10px;border-bottom:1px solid #2c3038}
+#remote.on{display:flex}
+#remote{height:100dvh;flex-direction:column;background:#121418;color:#eceae4;padding:0 12px calc(12px + env(safe-area-inset-bottom));gap:12px;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+.rtop{padding:14px 4px 10px;border-bottom:1px solid #2c3038}
 .rrow{display:flex;justify-content:space-between;align-items:center;gap:10px}
-.rnum{font:700 30px/1 'Barlow Condensed',sans-serif}
-.rnum small{font-size:18px;color:#9aa0aa;font-weight:500}
+.rnum{font:700 40px/1 'Barlow Condensed',sans-serif}
+.rnum small{font-size:22px;color:#9aa0aa;font-weight:500}
 .rttl{font:600 17px/1.2 Barlow,sans-serif;color:#ffcc29;margin-top:4px}
-.clock{font:700 26px/1 'Barlow Condensed',sans-serif;font-variant-numeric:tabular-nums;background:#23262d;border:0;color:#eceae4;padding:8px 12px;border-radius:10px;min-height:44px}
+.clock{font:700 30px/1 'Barlow Condensed',sans-serif;font-variant-numeric:tabular-nums;background:#23262d;border:0;color:#eceae4;padding:10px 14px;border-radius:12px;min-height:48px}
 .clock.warn{color:#ffcc29}.clock.over{color:#ff7a6b}
 .rsub{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:#9aa0aa;margin-top:8px;flex-wrap:wrap}
-.rsub label{display:inline-flex;gap:6px;align-items:center}
-.rtext{padding:18px 18px 0;font-size:19px;line-height:1.6;max-width:720px;margin:0 auto}
-.rtext p{margin:0 0 14px}
-.rnext{margin:18px;padding:12px 14px;border:1px dashed #3a3f49;border-radius:12px;color:#9aa0aa;font-size:14px;max-width:684px}
-.rbtns{position:fixed;left:0;right:0;bottom:0;display:grid;grid-template-columns:1fr 2fr;gap:10px;padding:12px 12px calc(12px + env(safe-area-inset-bottom));background:#121418;border-top:1px solid #2c3038}
-.rbtns button{border:0;border-radius:18px;min-height:96px;font:700 28px/1 'Barlow Condensed',sans-serif}
-.rbtns .prev{background:#2a2e36;color:#eceae4}
-.rbtns .next{background:#ffcc29;color:#16181d}
-.rbtns button:active{transform:scale(.98)}
-.rbtns button:focus-visible{outline:3px solid #fff}
-.rbtns button:disabled{opacity:.35}
-
+.rbig{flex:1;border:0;border-radius:28px;background:#ffcc29;color:#16181d;font:700 clamp(56px,16vw,96px)/1 'Barlow Condensed',sans-serif}
+.rback{height:96px;flex:none;border:0;border-radius:22px;background:#2a2e36;color:#eceae4;font:700 34px/1 'Barlow Condensed',sans-serif}
+.rbig:active,.rback:active{transform:scale(.98)}
+.rbig:focus-visible,.rback:focus-visible{outline:3px solid #fff}
+.rbig:disabled,.rback:disabled{opacity:.35}
 /* Grammatik-Markierung */
 mark.g{background:transparent;color:inherit;border-bottom:2px solid var(--c,#ffcc29);padding:0 1px}
 mark.g sup{font:600 11px/1 Barlow,sans-serif;color:var(--c,#ffcc29);margin-left:3px;white-space:nowrap;vertical-align:super}
@@ -308,24 +302,17 @@ ul.tips{padding-left:20px}ul.tips li{margin-bottom:10px}
 </section>
 
 <!-- ================= FERNBEDIENUNG ================= -->
-<section id="remote" class="view" aria-label="Fernbedienung">
+<section id="remote" class="view" aria-label="Steuerung">
   <div class="rtop">
     <div class="rrow">
       <div><div class="rnum"><span id="rN">1</span> <small>/ 8</small></div><div class="rttl" id="rT"></div></div>
       <button class="clock" id="clock" aria-label="Stoppuhr starten oder anhalten">0:00</button>
     </div>
-    <div class="rsub">
-      <span id="rLive">Verbindung wird aufgebaut …</span>
-      <span id="rPace"></span>
-      <label><input type="checkbox" id="rMarks" checked> Grammatik</label>
-    </div>
+    <div class="rsub"><span id="rLive">Verbindung wird aufgebaut …</span><span id="rPace"></span></div>
   </div>
-  <div class="rtext" id="rText"></div>
-  <div class="rnext" id="rNext"></div>
-  <div class="rbtns">
-    <button class="prev" id="rPrev">Zurück</button>
-    <button class="next" id="rNextB">Weiter ▶</button>
-  </div>
+  <button class="rbig" id="rNextB">Weiter ▶</button>
+  <button class="rback" id="rPrev">◀ Zurück</button>
+  <div hidden><div id="rText"></div><div id="rNext"></div></div>
 </section>
 
 <!-- ================= SKRIPT ================= -->
@@ -431,7 +418,7 @@ function render(){
   document.getElementById('rText').innerHTML=S[cur].p.map(p=>`<p>${mk(p)}</p>`).join('');
   document.getElementById('rNext').textContent=cur<N-1?`Als Nächstes: ${S[cur+1].t}`:'Letzte Folie – danach Fragen beantworten.';
   document.getElementById('rPrev').disabled=cur===0;
-  document.getElementById('rNextB').disabled=cur===N-1;
+  document.getElementById('rNextB').disabled=cur===N-1;document.getElementById('rNextB').textContent=cur===N-1?'Ende':'Weiter ▶';
   const before=S.slice(0,cur).reduce((a,s)=>a+s.sec,0);
   document.getElementById('rPace').textContent=`Ziel: bis ${fmt(before+S[cur].sec)}`;
   try{localStorage.setItem('wohnen-slide',cur)}catch(e){}
@@ -471,14 +458,11 @@ document.getElementById('rNextB').addEventListener('click',()=>go(cur+1,true));
 document.getElementById('bPrev').addEventListener('click',e=>{e.stopPropagation();go(cur-1,true)});
 document.getElementById('bNext').addEventListener('click',e=>{e.stopPropagation();go(cur+1,true)});
 document.getElementById('bFull').addEventListener('click',e=>{e.stopPropagation();const d=document.documentElement;(document.fullscreenElement?document.exitFullscreen():d.requestFullscreen?.())?.catch?.(()=>{})});
-document.getElementById('rMarks').addEventListener('change',e=>document.getElementById('rText').classList.toggle('nomark',!e.target.checked));
 document.getElementById('screen').addEventListener('click',e=>{if(e.target.closest('#bar'))return;go(e.clientX<innerWidth/3?cur-1:cur+1,true)});
 addEventListener('keydown',e=>{if(mode()!=='screen')return;
   if(['ArrowRight','ArrowDown','PageDown',' ','Enter'].includes(e.key)){e.preventDefault();go(cur+1,true)}
   else if(['ArrowLeft','ArrowUp','PageUp','Backspace'].includes(e.key)){e.preventDefault();go(cur-1,true)}
   else if(e.key==='Home')go(0,true);else if(e.key==='End')go(N-1,true)});
-let sx=null;document.getElementById('remote').addEventListener('touchstart',e=>{sx=e.touches[0].clientX},{passive:true});
-document.getElementById('remote').addEventListener('touchend',e=>{if(sx==null)return;const dx=e.changedTouches[0].clientX-sx;if(Math.abs(dx)>70)go(cur+(dx<0?1:-1),true);sx=null});
 let hideT;const bar=document.getElementById('bar');
 addEventListener('mousemove',()=>{bar.classList.remove('hide');clearTimeout(hideT);hideT=setTimeout(()=>bar.classList.add('hide'),2500)});
 
