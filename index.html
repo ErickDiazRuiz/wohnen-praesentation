@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wohnen in Deutschland: WG, Wohnheim oder alleine?</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;700&family=Barlow:wght@400;500;600&display=swap">
+<style>
+/*
+VOICE: warm, klar, ein Klassenzimmer-Vortrag – freundlich, nicht verspielt.
+IDEA: das deutsche Mietshaus – gelbes Klingelschild, blaue emaillierte Hausnummer, Grundriss einer WG.
+PICTURE: Klingelschild auf dem Titel, WG-Grundriss, Hausnummern als Folien-Marker.
+COLOUR and TYPE: Weiß-Grau #f5f4f0, Tinte #16181d, Klingel-Gelb #ffcc29, Hausnummer-Blau #1f4fb8; Barlow Condensed + Barlow (wie deutsche Schilder).
+LAYOUT: 16:9-Bühne skaliert auf jede Leinwand; Handy = dunkle Fernbedienung mit Redetext; Skript = ruhiges Dokument.
+*/
+:root{color-scheme:light dark;--paper:#f5f4f0;--ink:#16181d;--soft:#4a4f5a;--yel:#ffcc29;--blue:#1f4fb8;--line:#d9d6cc;
+--bg:light-dark(#f5f4f0,#121418);--fg:light-dark(#16181d,#eceae4);--mute:light-dark(#4a4f5a,#b5b8bf);--card:light-dark(#ffffff,#1c1f25);--rule:light-dark(#dcd9cf,#2c3038)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--fg);font:16px/1.55 Barlow,Arial,sans-serif;overflow-x:clip}
+button{font:inherit;cursor:pointer}
+.view{display:none}.view.on{display:block}
+
+/* ---------- Start ---------- */
+#start.on{display:grid}
+#start{min-height:100dvh;background:#ffcc29;color:#16181d;place-items:center;padding:24px}
+#start .in{width:min(760px,100%);text-align:center}
+#start h1{font:700 clamp(44px,8vw,88px)/.95 'Barlow Condensed',sans-serif;margin:0 0 10px;text-wrap:balance}
+#start p{font-size:18px;margin:0 0 34px}
+.choose{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.choose button{border:0;border-radius:22px;min-height:180px;padding:22px;display:flex;flex-direction:column;justify-content:center;gap:8px;font:700 clamp(30px,5vw,44px)/1 'Barlow Condensed',sans-serif;box-shadow:0 10px 24px #0003}
+.choose button span{font:500 16px/1.3 Barlow,sans-serif}
+.choose .a{background:#1f4fb8;color:#fff}.choose .b{background:#16181d;color:#ffcc29}
+.choose button:focus-visible{outline:4px solid #fff}
+#start .small{margin-top:26px;font-size:15px}#start .small a{color:#16181d}
+@media(max-width:560px){.choose{grid-template-columns:1fr}.choose button{min-height:130px}}
+/* ---------- Leinwand ---------- */
+#screen{position:fixed;inset:0;background:#0f1013;overflow:hidden}
+#stage{position:absolute;left:50%;top:50%;width:1600px;height:900px;transform-origin:center;}
+.slide{position:absolute;inset:0;background:var(--paper);color:var(--ink);padding:88px 104px;opacity:0;visibility:hidden;transition:opacity .45s ease,visibility .45s;overflow:hidden}
+.slide.cur{opacity:1;visibility:visible}
+.slide h2{font:700 76px/1.02 'Barlow Condensed',Arial Narrow,sans-serif;margin:0 0 40px;letter-spacing:-.5px;max-width:1150px}
+.slide p{margin:0}
+.plate{position:absolute;right:72px;top:64px;width:92px;height:68px;border-radius:10px;background:var(--blue);color:#fff;border:4px solid #fff;box-shadow:0 0 0 3px var(--blue),0 6px 14px #0003;display:grid;place-items:center;font:700 44px/1 'Barlow Condensed',sans-serif}
+.lede{font-size:34px;line-height:1.3;color:var(--soft);max-width:1100px}
+.big{font:700 34px/1.25 Barlow,sans-serif}
+.foot{position:absolute;left:104px;bottom:40px;font-size:22px;color:#6a6f78}
+/* Titel */
+.s-title{background:var(--yel);display:grid;grid-template-columns:1fr 520px;gap:64px;align-items:center}
+.s-title h1{font:700 118px/.95 'Barlow Condensed',sans-serif;margin:0 0 28px;letter-spacing:-1px}
+.s-title .sub{font:500 46px/1.1 'Barlow Condensed',sans-serif}
+.s-title .who{margin-top:56px;font-size:30px;font-weight:600}
+.bell{background:#2a2c31;border-radius:22px;padding:34px;box-shadow:0 30px 60px #0005,inset 0 2px 0 #fff2}
+.bell .row{display:flex;align-items:center;gap:22px;margin:16px 0}
+.bell .tag{flex:1;background:#f4efe0;border-radius:6px;padding:12px 18px;font:600 30px/1 Barlow,sans-serif;color:#222;box-shadow:inset 0 2px 4px #0003}
+.bell .btn{width:52px;height:52px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#e9e9e9,#8b8d92);box-shadow:0 3px 0 #111}
+.bell .grill{height:70px;margin-top:22px;border-radius:12px;background:repeating-linear-gradient(90deg,#1a1b1e 0 8px,#3a3c42 8px 14px)}
+/* Fragen */
+.qs{display:grid;grid-template-columns:repeat(3,1fr);gap:32px;margin-top:20px}
+.q{background:#fff;border:3px solid var(--ink);border-radius:18px;padding:36px 34px;min-height:390px;display:flex;flex-direction:column;gap:26px}
+.q .n{width:76px;height:58px;border-radius:9px;background:var(--blue);color:#fff;display:grid;place-items:center;font:700 38px/1 'Barlow Condensed',sans-serif;border:3px solid #fff;box-shadow:0 0 0 3px var(--blue)}
+.q p{font:600 38px/1.18 Barlow,sans-serif}
+/* Grundriss */
+.home{display:grid;grid-template-columns:820px 1fr;gap:64px;align-items:start}
+.home svg{width:820px;height:560px}
+.facts{display:grid;gap:22px}
+.fact{display:flex;align-items:baseline;gap:20px;border-bottom:3px solid var(--line);padding-bottom:16px}
+.fact b{font:700 64px/1 'Barlow Condensed',sans-serif;min-width:150px;color:var(--blue)}
+.fact span{font-size:30px}
+/* Vergleich */
+table.cmp{width:100%;border-collapse:collapse;font-size:32px}
+.cmp th,.cmp td{padding:20px 22px;text-align:left;border-bottom:3px solid var(--line)}
+.cmp th{font:700 40px/1 'Barlow Condensed',sans-serif}
+.cmp th.me{background:var(--yel);border-radius:12px 12px 0 0}
+.cmp td.me{background:#fff4c9}
+.cmp td:first-child{font-weight:600;color:var(--soft);width:260px}
+/* Zeitleiste */
+.tl{display:grid;grid-template-columns:repeat(4,1fr);gap:0;margin-top:70px;position:relative}
+.tl:before{content:"";position:absolute;left:4%;right:4%;top:46px;height:8px;background:var(--ink);border-radius:4px}
+.st{position:relative;text-align:center;padding:0 16px}
+.st .dot{width:100px;height:100px;border-radius:50%;background:#fff;border:8px solid var(--ink);margin:0 auto 26px;display:grid;place-items:center;font:700 38px/1 'Barlow Condensed',sans-serif}
+.st.ok .dot{background:var(--yel)}
+.st b{display:block;font:700 54px/1 'Barlow Condensed',sans-serif;margin-bottom:10px}
+.st span{font-size:28px;color:var(--soft)}
+/* Alltag */
+.two{display:grid;grid-template-columns:1fr 1fr;gap:40px}
+.box{background:#fff;border-radius:20px;padding:40px;border:3px solid var(--ink)}
+.box h3{font:700 48px/1 'Barlow Condensed',sans-serif;margin:0 0 22px}
+.box ul{margin:0;padding-left:30px;font-size:31px;line-height:1.4}
+.therm{display:flex;align-items:center;gap:26px;margin-top:26px}
+.therm b{font:700 92px/1 'Barlow Condensed',sans-serif;color:var(--blue)}
+/* Heimat */
+.vs{display:grid;grid-template-columns:240px 1fr 1fr;font-size:30px;border-top:3px solid var(--ink)}
+.vs div{padding:17px 20px;border-bottom:3px solid var(--line)}
+.vs .h{font:700 40px/1 'Barlow Condensed',sans-serif;border-bottom:3px solid var(--ink)}
+.vs .k{font-weight:600;color:var(--soft)}
+.vs .de{background:#fff}
+/* Fazit */
+.s-end{background:var(--blue);color:#fff}
+.s-end h2{color:#fff}
+.s-end .verdict{font:700 200px/.9 'Barlow Condensed',sans-serif;color:var(--yel);margin:10px 0 40px}
+.s-end .lede{color:#dfe6fb}
+.s-end .thanks{position:absolute;right:104px;bottom:88px;text-align:right;font:700 64px/1.05 'Barlow Condensed',sans-serif}
+.s-end .plate{background:#fff;color:var(--blue);box-shadow:0 0 0 3px #fff}
+/* Leinwand-Leiste */
+#bar{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);display:flex;gap:8px;align-items:center;background:#000a;color:#fff;padding:8px 10px;border-radius:999px;font-size:14px;transition:opacity .4s}
+#bar.hide{opacity:0;pointer-events:none}
+#bar button,#bar a{background:#ffffff1f;color:#fff;border:0;border-radius:999px;padding:8px 14px;text-decoration:none;min-height:36px;display:inline-flex;align-items:center}
+#bar button:focus-visible,#bar a:focus-visible{outline:2px solid var(--yel)}
+.live{display:inline-flex;align-items:center;gap:6px;padding:0 8px}
+.live i{width:9px;height:9px;border-radius:50%;background:#888}
+.live.on i{background:#4cd27a}
+
+/* ---------- Fernbedienung ---------- */
+#remote{min-height:100dvh;background:#121418;color:#eceae4;padding-bottom:150px}
+.rtop{position:sticky;top:0;z-index:2;background:#121418ee;backdrop-filter:blur(6px);padding:12px 16px 10px;border-bottom:1px solid #2c3038}
+.rrow{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.rnum{font:700 30px/1 'Barlow Condensed',sans-serif}
+.rnum small{font-size:18px;color:#9aa0aa;font-weight:500}
+.rttl{font:600 17px/1.2 Barlow,sans-serif;color:#ffcc29;margin-top:4px}
+.clock{font:700 26px/1 'Barlow Condensed',sans-serif;font-variant-numeric:tabular-nums;background:#23262d;border:0;color:#eceae4;padding:8px 12px;border-radius:10px;min-height:44px}
+.clock.warn{color:#ffcc29}.clock.over{color:#ff7a6b}
+.rsub{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:#9aa0aa;margin-top:8px;flex-wrap:wrap}
+.rsub label{display:inline-flex;gap:6px;align-items:center}
+.rtext{padding:18px 18px 0;font-size:19px;line-height:1.6;max-width:720px;margin:0 auto}
+.rtext p{margin:0 0 14px}
+.rnext{margin:18px;padding:12px 14px;border:1px dashed #3a3f49;border-radius:12px;color:#9aa0aa;font-size:14px;max-width:684px}
+.rbtns{position:fixed;left:0;right:0;bottom:0;display:grid;grid-template-columns:1fr 2fr;gap:10px;padding:12px 12px calc(12px + env(safe-area-inset-bottom));background:#121418;border-top:1px solid #2c3038}
+.rbtns button{border:0;border-radius:18px;min-height:96px;font:700 28px/1 'Barlow Condensed',sans-serif}
+.rbtns .prev{background:#2a2e36;color:#eceae4}
+.rbtns .next{background:#ffcc29;color:#16181d}
+.rbtns button:active{transform:scale(.98)}
+.rbtns button:focus-visible{outline:3px solid #fff}
+.rbtns button:disabled{opacity:.35}
+
+/* Grammatik-Markierung */
+mark.g{background:transparent;color:inherit;border-bottom:2px solid var(--c,#ffcc29);padding:0 1px}
+mark.g sup{font:600 11px/1 Barlow,sans-serif;color:var(--c,#ffcc29);margin-left:3px;white-space:nowrap;vertical-align:super}
+.nomark mark.g{border-bottom:0}.nomark mark.g sup{display:none}
+.L1{--c:#ff8a65}.L2{--c:#ffcc29}.L3{--c:#7bd88f}.L4{--c:#6cb6ff}.L5{--c:#d29bff}.L6{--c:#ff7eb6}.L7{--c:#4fd1c5}
+#script .L1{--c:#c2410c}#script .L2{--c:#a16207}#script .L3{--c:#15803d}#script .L4{--c:#1d4ed8}#script .L5{--c:#7e22ce}#script .L6{--c:#be185d}#script .L7{--c:#0f766e}
+#script .L2{--c:light-dark(#a16207,#ffcc29)}#script .L3{--c:light-dark(#15803d,#7bd88f)}#script .L4{--c:light-dark(#1d4ed8,#6cb6ff)}#script .L5{--c:light-dark(#7e22ce,#d29bff)}#script .L6{--c:light-dark(#be185d,#ff7eb6)}#script .L7{--c:light-dark(#0f766e,#4fd1c5)}
+#script .L1{--c:light-dark(#c2410c,#ff8a65)}
+
+/* ---------- Skript ---------- */
+#script{max-width:860px;margin:0 auto;padding:28px max(5vw,16px) 80px}
+#script h1{font:700 44px/1.05 'Barlow Condensed',sans-serif;margin:8px 0 8px;text-wrap:balance}
+#script h2{font:700 30px/1.1 'Barlow Condensed',sans-serif;margin:44px 0 12px;padding-top:12px;border-top:3px solid var(--fg)}
+#script h3{font:600 19px/1.2 Barlow,sans-serif;margin:26px 0 8px}
+#script .es{color:var(--mute)}
+#script p{margin:0 0 12px}
+.nav{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 6px}
+.nav a{color:var(--fg);background:var(--card);border:1px solid var(--rule);border-radius:999px;padding:8px 14px;text-decoration:none;font-size:15px;min-height:40px;display:inline-flex;align-items:center}
+.howto{background:var(--card);border:1px solid var(--rule);border-left:6px solid #ffcc29;border-radius:12px;padding:16px 18px;margin:18px 0}
+.howto ol{margin:6px 0 0;padding-left:22px}
+.part{background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:16px 18px;margin:12px 0}
+.part .meta{font-size:13px;color:var(--mute);margin-bottom:6px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px;margin:8px 0}
+.legend span{border-bottom:3px solid var(--c)}
+table.t{width:100%;border-collapse:collapse;font-size:15px;margin:8px 0}
+.t th,.t td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--rule);vertical-align:top}
+.t th{font-weight:600;background:var(--card)}
+.t td:first-child{white-space:nowrap}
+ul.tips{padding-left:20px}ul.tips li{margin-bottom:10px}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--rule)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7.5em;text-align:start;white-space:normal!important}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;color:var(--mute);font-weight:600}.stack td:empty{display:none}}
+@media (prefers-reduced-motion:reduce){.slide{transition:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<!-- ================= START ================= -->
+<section id="start" class="view" aria-label="Start">
+  <div class="in">
+    <h1>Wohnen in Deutschland</h1>
+    <p>WG, Wohnheim oder alleine? · Erick · 14. Dezember</p>
+    <div class="choose">
+      <button class="a" id="goShow">Präsentation<span>Auf dem Fernseher: startet im Vollbild</span></button>
+      <button class="b" id="goCtl">Steuerung<span>Auf dem Handy: Zurück und Weiter</span></button>
+    </div>
+    <div class="small"><a href="#skript">Skript, Grammatik und Wortschatz</a></div>
+  </div>
+</section>
+
+<!-- ================= LEINWAND ================= -->
+<section id="screen" class="view" aria-label="Präsentation">
+<div id="stage">
+
+<div class="slide s-title" data-t="Titel">
+  <div>
+    <h1>Wohnen in Deutschland</h1>
+    <div class="sub">WG, Wohnheim oder alleine?</div>
+    <div class="who">Erick · Kapitel 7 · 14. Dezember</div>
+  </div>
+  <div class="bell" role="img" aria-label="Klingelschild einer WG mit vier Namen">
+    <div class="row"><div class="tag">Erick</div><div class="btn"></div></div>
+    <div class="row"><div class="tag">Mitbewohnerin · Italien</div><div class="btn"></div></div>
+    <div class="row"><div class="tag">Mitbewohner · Polen</div><div class="btn"></div></div>
+    <div class="row"><div class="tag">Mitbewohner · Deutschland</div><div class="btn"></div></div>
+    <div class="grill"></div>
+  </div>
+</div>
+
+<div class="slide" data-t="Drei Fragen">
+  <div class="plate">2</div>
+  <h2>Drei Fragen für heute</h2>
+  <div class="qs">
+    <div class="q"><div class="n">1</div><p>Wie wohne ich aktuell?</p></div>
+    <div class="q"><div class="n">2</div><p>Welche Erfahrungen habe ich mit Mitbewohnern und Vermietern gemacht?</p></div>
+    <div class="q"><div class="n">3</div><p>Was ist hier ganz anders als in Peru?</p></div>
+  </div>
+</div>
+
+<div class="slide" data-t="So wohne ich">
+  <div class="plate">3</div>
+  <h2>So wohne ich: eine WG mit vier Personen</h2>
+  <div class="home">
+    <svg viewBox="0 0 820 560" role="img" aria-label="Grundriss der WG: vier Zimmer, Küche, Bad und Wohnzimmer">
+      <rect x="10" y="10" width="800" height="540" fill="#fff" stroke="#16181d" stroke-width="10"/>
+      <g stroke="#16181d" stroke-width="6" fill="none">
+        <line x1="270" y1="10" x2="270" y2="250"/><line x1="10" y1="250" x2="810" y2="250"/>
+        <line x1="540" y1="10" x2="540" y2="250"/><line x1="10" y1="370" x2="270" y2="370"/>
+        <line x1="270" y1="250" x2="270" y2="550"/><line x1="560" y1="250" x2="560" y2="550"/>
+        <line x1="560" y1="400" x2="810" y2="400"/>
+      </g>
+      <rect x="276" y="16" width="258" height="228" fill="#ffcc29"/>
+      <g fill="#f5f4f0" stroke="none"><rect x="120" y="244" width="70" height="12"/><rect x="370" y="244" width="70" height="12"/><rect x="640" y="244" width="70" height="12"/><rect x="264" y="430" width="12" height="70"/><rect x="554" y="300" width="12" height="70"/><rect x="554" y="450" width="12" height="70"/></g>
+      <g font-family="Barlow, Arial, sans-serif" font-size="28" font-weight="600" fill="#16181d" text-anchor="middle">
+        <text x="140" y="138">Zimmer</text><text x="405" y="122">Mein Zimmer</text><text x="405" y="160" font-size="24" font-weight="500">14 m², das hellste</text><text x="675" y="138">Zimmer</text>
+        <text x="140" y="318">Zimmer</text><text x="140" y="468">Bad</text><text x="415" y="408">Wohnzimmer</text><text x="415" y="444" font-size="24" font-weight="500">Filmabende</text>
+        <text x="685" y="334">Küche</text><text x="685" y="484">Flur</text>
+      </g>
+      <g stroke="#1f4fb8" stroke-width="6" fill="none"><line x1="10" y1="80" x2="10" y2="180"/><line x1="810" y1="80" x2="810" y2="180"/><line x1="340" y1="550" x2="480" y2="550"/></g>
+    </svg>
+    <div class="facts">
+      <div class="fact"><b>4</b><span>Personen</span></div>
+      <div class="fact"><b>4</b><span>Länder, 4 Sprachen</span></div>
+      <div class="fact"><b>1</b><span>Küche, 1 Bad</span></div>
+      <div class="fact"><b>1 Jahr</b><span>wohne ich schon hier</span></div>
+    </div>
+  </div>
+</div>
+
+<div class="slide" data-t="WG, Wohnheim oder alleine?">
+  <div class="plate">4</div>
+  <h2>WG, Wohnheim oder alleine?</h2>
+  <table class="cmp">
+    <tr><th></th><th class="me">WG · meine Wahl</th><th>Wohnheim</th><th>Alleine</th></tr>
+    <tr><td>Miete</td><td class="me">günstiger</td><td>am günstigsten</td><td>am teuersten</td></tr>
+    <tr><td>Kontakt</td><td class="me">viel, international</td><td>viel, oft nur Studenten</td><td>wenig</td></tr>
+    <tr><td>Ruhe</td><td class="me">mittel</td><td>wenig</td><td>am meisten</td></tr>
+    <tr><td>Zimmer finden</td><td class="me">schwer</td><td>lange Wartelisten</td><td>sehr schwer und teuer</td></tr>
+  </table>
+</div>
+
+<div class="slide" data-t="Die Wohnungssuche">
+  <div class="plate">5</div>
+  <h2>Die Wohnungssuche: drei harte Monate</h2>
+  <div class="tl">
+    <div class="st"><div class="dot">1</div><b>3 Monate</b><span>Suche</span></div>
+    <div class="st"><div class="dot">2</div><b>50 E-Mails</b><span>und viele Besichtigungen</span></div>
+    <div class="st"><div class="dot">3</div><b>20 Absagen</b><span>bevor es geklappt hat</span></div>
+    <div class="st ok"><div class="dot">✓</div><b>Mietvertrag</b><span>endlich unterschrieben</span></div>
+  </div>
+</div>
+
+<div class="slide" data-t="Mitbewohner und Vermieter">
+  <div class="plate">6</div>
+  <h2>Mitbewohner und Vermieter</h2>
+  <div class="two">
+    <div class="box"><h3>Der Putzplan</h3><ul><li>Streit wegen des Badezimmers</li><li>WG-Besprechung</li><li>Jetzt: jede Woche putzt eine andere Person</li></ul></div>
+    <div class="box"><h3>Die Heizung</h3><ul><li>Im Winter zwei Wochen kaputt</li><li>Der Vermieter lässt sie reparieren</li></ul><div class="therm"><b>15 °C</b><span class="big">in meinem Zimmer</span></div></div>
+  </div>
+</div>
+
+<div class="slide" data-t="Deutschland und Peru">
+  <div class="plate">7</div>
+  <h2>Was ist hier ganz anders?</h2>
+  <div class="vs">
+    <div class="h"></div><div class="h de">Deutschland</div><div class="h">Peru</div>
+    <div class="k">Junge Leute</div><div class="de">wohnen oft in einer WG</div><div>wohnen bei den Eltern</div>
+    <div class="k">Ruhezeit</div><div class="de">22 bis 6 Uhr: leise sein</div><div>Feste auch am Sonntag</div>
+    <div class="k">Müll</div><div class="de">Papier, Plastik, Bio, Rest</div><div>weniger Trennung</div>
+    <div class="k">Lüften</div><div class="de">mehrmals am Tag, auch im Winter</div><div>oft keine Heizung im Haus</div>
+    <div class="k">Küche</div><div class="de">oft nicht dabei</div><div>immer dabei</div>
+  </div>
+</div>
+
+<div class="slide s-end" data-t="Fazit">
+  <div class="plate">8</div>
+  <h2>Mein Fazit</h2>
+  <div class="verdict">Für mich: WG.</div>
+  <p class="lede">Günstiger, geselliger und die beste Deutschschule zu Hause.</p>
+  <div class="thanks">Vielen Dank!<br>Haben Sie Fragen?</div>
+</div>
+
+</div>
+<div id="bar">
+  <button id="bPrev" aria-label="Vorherige Folie">◀</button>
+  <span id="bNum">1 / 8</span>
+  <button id="bNext" aria-label="Nächste Folie">▶</button>
+  <button id="bFull">Vollbild</button>
+  <span class="live" id="bLive"><i></i><span>Live</span></span>
+  <a href="#">Start</a>
+</div>
+</section>
+
+<!-- ================= FERNBEDIENUNG ================= -->
+<section id="remote" class="view" aria-label="Fernbedienung">
+  <div class="rtop">
+    <div class="rrow">
+      <div><div class="rnum"><span id="rN">1</span> <small>/ 8</small></div><div class="rttl" id="rT"></div></div>
+      <button class="clock" id="clock" aria-label="Stoppuhr starten oder anhalten">0:00</button>
+    </div>
+    <div class="rsub">
+      <span id="rLive">Verbindung wird aufgebaut …</span>
+      <span id="rPace"></span>
+      <label><input type="checkbox" id="rMarks" checked> Grammatik</label>
+    </div>
+  </div>
+  <div class="rtext" id="rText"></div>
+  <div class="rnext" id="rNext"></div>
+  <div class="rbtns">
+    <button class="prev" id="rPrev">Zurück</button>
+    <button class="next" id="rNextB">Weiter ▶</button>
+  </div>
+</section>
+
+<!-- ================= SKRIPT ================= -->
+<section id="script" class="view" aria-label="Skript">
+  <h1>Wohnen in Deutschland: WG, Wohnheim oder alleine?</h1>
+  <p class="es">Präsentation · Kapitel 7 · 14. Dezember · ca. 7 Minuten</p>
+  <div class="nav"><a href="#">Start</a><a href="#rede">Redetext</a><a href="#grammatik">Grammatik L1–7</a><a href="#wortschatz">Wortschatz</a><a href="#tipps">Tipps</a></div>
+
+  <div class="howto">
+    <b>So präsentierst du live</b> <span class="es">· Así presentas en vivo</span>
+    <ol>
+      <li>Fernseher oder Laptop: die Webseite öffnen und auf <b>Präsentation</b> klicken. Sie startet im Vollbild. <span class="es">En la tele o la compu abre la web y pulsa «Präsentation»: arranca en pantalla completa.</span></li>
+      <li>Handy: dieselbe Webseite öffnen und <b>Steuerung</b> wählen. <span class="es">En el celular abre la misma web y elige «Steuerung».</span></li>
+      <li>Tippe auf <b>Weiter</b>: die Leinwand wechselt sofort. Auf dem Handy siehst du deinen Text und die Stoppuhr. <span class="es">Pulsa «Weiter»: la pantalla cambia al instante. En el celular ves tu texto y el cronómetro.</span></li>
+      <li>Keine Verbindung? Am Laptop gehen auch die Pfeiltasten, die Leertaste oder ein Klick. <span class="es">Sin conexión, usa las flechas, la barra espaciadora o un clic en la compu.</span></li>
+    </ol>
+  </div>
+
+  <h2 id="rede">Redetext <span class="es">· Texto del discurso</span></h2>
+  <p class="es">Die markierten Stellen zeigen die Grammatik aus Lektion 1–7. <span>Las partes subrayadas muestran la gramática de las lecciones 1–7.</span></p>
+  <div class="legend"><span class="L1">L1 Glück im Alltag</span><span class="L2">L2 Unterhaltung</span><span class="L3">L3 Gesundheit</span><span class="L4">L4 Sprachen</span><span class="L5">L5 Arbeit</span><span class="L6">L6 Dienstleistungen</span><span class="L7">L7 Wohnen</span></div>
+  <div id="sText"></div>
+  <p class="es" id="sCount"></p>
+
+  <h2 id="grammatik">Grammatik L1–7 in der Rede <span class="es">· Gramática en el discurso</span></h2>
+  <table class="t stack"><thead><tr><th>Lektion</th><th>Struktur</th><th>Beispiel aus der Rede</th><th>Folie</th></tr></thead><tbody id="gTable"></tbody></table>
+
+  <h2 id="wortschatz">Wortschatz <span class="es">· Vocabulario</span></h2>
+  <table class="t stack"><thead><tr><th>Deutsch</th><th>Español</th></tr></thead><tbody id="vTable"></tbody></table>
+
+  <h2 id="tipps">Sprechtipps <span class="es">· Consejos para hablar</span></h2>
+  <ul class="tips" id="tips"></ul>
+</section>
+
+<script>
+{
+/* ---------- Inhalt ---------- */
+// {Text|Lektion|Struktur}
+const S=[
+{t:"Titel",sec:40,p:[
+"Guten Tag zusammen! Mein Name ist Erick, und heute möchte ich über ein Thema sprechen, das für viele von uns sehr wichtig ist: das Wohnen in Deutschland.",
+"{Es ist nicht leicht, hier eine günstige Wohnung zu finden|L1|zu + Infinitiv} – das wissen wir alle. {Deshalb|L2|deshalb} möchte ich Ihnen heute von meinen eigenen Erfahrungen erzählen."]},
+{t:"Drei Fragen",sec:35,p:[
+"Meine Präsentation hat drei Teile. Zuerst erzähle ich, wie ich aktuell wohne. Danach spreche ich über meine Erfahrungen mit Mitbewohnern und Vermietern. Und zum Schluss vergleiche ich das Wohnen hier mit meinem Heimatland Peru.",
+"Ich habe dieses Thema gewählt, {weil das Wohnen ein großer Teil unseres Alltags ist|L1|weil} – und für mich auch ein Teil {meines Glücks|L2|Genitiv}."]},
+{t:"So wohne ich",sec:70,p:[
+"{Seit einem Jahr|L3|seit + Dativ} wohne ich in einer WG. Ich wohne mit {einem Studenten|L6|n-Deklination} aus Polen, einer Studentin aus Italien und {einem Kollegen|L6|n-Deklination} aus Deutschland zusammen.",
+"Ich habe mich für eine WG entschieden, {da die Mieten in Deutschland sehr hoch sind|L1|da}. Außerdem ist die WG eine gute Gelegenheit, {jeden Tag Deutsch zu sprechen|L1|zu + Infinitiv}. Wir sprechen vier Sprachen, aber in der Küche sprechen wir nur Deutsch – das ist unsere Regel!",
+"Mein Zimmer ist nur 14 Quadratmeter groß, aber es ist {das hellste Zimmer|L5|Superlativ vor Nomen} {der Wohnung|L2|Genitiv}. Wir teilen uns die Küche, das Bad und das Wohnzimmer, {in dem|L6|Relativsatz mit Präposition} wir am Wochenende oft zusammen Filme sehen oder Spiele spielen. {Während meine Mitbewohner kochen|L7|während}, decke ich den Tisch."]},
+{t:"WG, Wohnheim oder alleine?",sec:55,p:[
+"Ich habe eine kleine Tabelle gemacht, {damit Sie die drei Möglichkeiten besser vergleichen können|L5|damit}.",
+"Eine WG ist {günstiger als|L5|Komparativ} eine eigene Wohnung, aber ein Wohnheim hat {die niedrigste Miete|L5|Superlativ vor Nomen}. Ein Wohnheim war trotzdem keine Option für mich, {obwohl es billiger ist|L1|obwohl}: Die Zimmer sind sehr klein, und die Wartelisten sind lang.",
+"Und alleine wohnen? {Wenn ich mehr Geld hätte, würde ich vielleicht alleine wohnen|L4|irrealer wenn-Satz}. Aber ehrlich gesagt: {Ich wäre dann oft einsam|L4|Konjunktiv II}."]},
+{t:"Die Wohnungssuche",sec:60,p:[
+"Jetzt zu meinen Erfahrungen. Die größte Herausforderung war die Wohnungssuche. Als ich nach Deutschland {kam|L3|Präteritum}, {suchte|L3|Präteritum} ich drei Monate lang ein Zimmer. Ich {schrieb|L3|Präteritum} mehr als fünfzig E-Mails und {ging|L3|Präteritum} zu vielen Besichtigungen.",
+"{Bevor ich dieses Zimmer fand, hatte ich schon zwanzig Absagen bekommen|L7|bevor + Plusquamperfekt}. {Nachdem ich den Mietvertrag unterschrieben hatte|L7|nachdem + Plusquamperfekt}, war ich total glücklich."]},
+{t:"Mitbewohner und Vermieter",sec:95,p:[
+"Natürlich ist das Zusammenleben nicht immer einfach. Am Anfang hatten wir oft Streit {wegen des Putzplans|L2|wegen + Genitiv}. Niemand wollte das Bad putzen, {sodass es nach zwei Wochen ziemlich schmutzig war|L2|sodass}. {Deswegen|L2|deswegen} haben wir eine WG-Besprechung gemacht und {darüber gesprochen, wie wir die Aufgaben fair verteilen|L4|Pronominaladverb + Nebensatz}. {Seitdem wir einen Putzplan haben|L7|seitdem}, klappt es viel besser.",
+"Mit unserem Vermieter, {Herrn|L6|n-Deklination} Müller, habe ich auch eine Geschichte erlebt. {Während des letzten Winters|L3|während + Genitiv} war die Heizung zwei Wochen lang kaputt. In meinem Zimmer waren es nur 15 Grad! Ich {rief|L3|Präteritum} Herrn Müller an, und er {sagte|L3|Präteritum}: „Ich {lasse die Heizung sofort reparieren|L2|lassen}.“ Aber wir mussten noch zehn Tage warten, {bis der Handwerker endlich kam|L7|bis}.",
+"Der Hausmeister, {dem|L6|Relativsatz im Dativ} ich jeden Morgen im Treppenhaus begegne, hat uns zum Glück einen Heizlüfter gebracht. Und {trotz der Kälte|L2|trotz + Genitiv} haben wir jeden Abend zusammen heißen Tee getrunken – das ist gut für die Gesundheit! Mein Tipp für Sie: {An Ihrer Stelle würde ich|L4|Konjunktiv II (Ratschlag)} jedes Problem sofort schriftlich melden."]},
+{t:"Deutschland und Peru",sec:90,p:[
+"Was ist beim Wohnen hier ganz anders als in Peru? Erstens: In Peru wohnen viele junge Leute bei ihren Eltern, {bis sie heiraten|L7|bis}. WGs sind dort {viel seltener als|L5|Komparativ} in Deutschland.",
+"Zweitens: die Ruhezeit. {Zwischen 22 und 6 Uhr|L3|temporale Präposition} muss man leise sein. {Außerhalb der Ruhezeit|L3|außerhalb + Genitiv} darf man Musik hören, aber bitte nicht zu laut! In Peru feiern wir gern – auch am Sonntag.",
+"Drittens: der Müll. Hier gibt es Papier, Plastik, Bio und Restmüll. {Damit sich die Nachbarn nicht beschweren|L5|damit}, trenne ich jetzt alles ganz genau.",
+"Viertens: das Lüften. Die Deutschen öffnen mehrmals am Tag die Fenster, {um frische Luft zu bekommen|L5|um … zu} – auch im Winter bei minus fünf Grad! In Peru haben viele Häuser gar keine Heizung. Und noch etwas: Viele Wohnungen haben keine Küche, man muss sie selbst kaufen. So etwas {hatte ich vorher nie gehört|L7|Plusquamperfekt}. In Peru haben die Häuser außerdem oft {größere Räume und buntere Wände|L5|Komparativ vor Nomen} als hier."]},
+{t:"Fazit",sec:75,p:[
+"Zum Schluss möchte ich die Frage beantworten: WG, Wohnheim oder alleine? Für mich ist die WG {die beste Lösung|L5|Superlativ vor Nomen}, weil sie günstiger und geselliger ist. {Ich bin davon überzeugt, dass man in einer WG am schnellsten Deutsch lernt|L4|Verb mit Präposition + dass-Satz}.",
+"Nächstes Jahr {werde|L6|Futur I} ich vielleicht in eine andere Stadt {umziehen|L6|Futur I}, weil ich dort eine neue Arbeit suchen möchte. Aber {ich werde sicher wieder in einer WG wohnen|L6|Futur I}. {Ich freue mich schon darauf, neue Leute kennenzulernen|L4|Verb mit Präposition + zu-Infinitiv}!",
+"Vielen Dank für Ihre Aufmerksamkeit! Haben Sie Fragen?"]}
+];
+const N=S.length;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const mk=p=>esc(p).replace(/\{([^|}]+)\|(L\d)\|([^}]+)\}/g,(m,a,l,g)=>`<mark class="g ${l}">${a}<sup>${l} · ${g}</sup></mark>`);
+const plain=p=>p.replace(/\{([^|}]+)\|L\d\|[^}]+\}/g,'$1');
+
+/* ---------- Skript bauen ---------- */
+const wc=s=>s.p.map(plain).join(' ').split(/\s+/).filter(x=>/\w/.test(x)).length;
+const ALL=S.reduce((a,s)=>a+wc(s),0);S.forEach(s=>s.sec=Math.round(wc(s)/ALL*420));
+let total=0,words=0;
+document.getElementById('sText').innerHTML=S.map((s,i)=>{total+=s.sec;const w=s.p.map(plain).join(' ').split(/\s+/).filter(x=>/\w/.test(x)).length;words+=w;
+return `<div class="part"><div class="meta"><span>Folie ${i+1} · ${esc(s.t)}</span><span>ca. ${Math.floor(s.sec/60)}:${String(s.sec%60).padStart(2,'0')} Min. · ${w} Wörter</span></div>${s.p.map(p=>`<p>${mk(p)}</p>`).join('')}</div>`}).join('');
+document.getElementById('sCount').textContent=`Insgesamt ${words} Wörter · geplant ${Math.floor(total/60)}:${String(total%60).padStart(2,'0')} Minuten (ruhiges Tempo, ca. 105 Wörter pro Minute).`;
+const G=[];S.forEach((s,i)=>s.p.forEach(p=>{for(const m of p.matchAll(/\{([^|}]+)\|(L\d)\|([^}]+)\}/g))G.push({l:m[2],g:m[3],ex:m[1],f:i+1})}));
+G.sort((a,b)=>a.l.localeCompare(b.l)||a.f-b.f);
+document.getElementById('gTable').innerHTML=G.map(x=>`<tr><td><b class="${x.l}" style="color:var(--c)">${x.l}</b></td><td>${esc(x.g)}</td><td><i>${esc(x.ex)}</i></td><td>${x.f}</td></tr>`).join('');
+const V=[["die WG (Wohngemeinschaft)","el piso compartido"],["der Mitbewohner / die Mitbewohnerin","el compañero / la compañera de piso"],["der Vermieter / die Vermieterin","el casero / la casera, arrendador"],["der Mieter","el inquilino"],["die Miete · die Kaltmiete · die Warmmiete","la renta · sin / con gastos de calefacción"],["die Nebenkosten (Pl.)","los gastos adicionales"],["die Kaution","el depósito"],["der Mietvertrag","el contrato de arrendamiento"],["die Wohnungssuche","la búsqueda de vivienda"],["die Besichtigung","la visita al piso"],["die Absage / die Zusage","el rechazo / la aceptación"],["das Wohnheim","la residencia de estudiantes"],["der Hausmeister","el conserje"],["der Handwerker","el técnico, el obrero"],["die Heizung · der Heizlüfter","la calefacción · el calentador eléctrico"],["die Hausordnung","el reglamento del edificio"],["die Ruhezeit","las horas de silencio"],["der Putzplan","el plan de limpieza"],["die Mülltrennung · der Restmüll · der Biomüll","la separación de basura · basura general · orgánica"],["das Treppenhaus","la escalera del edificio"],["die Einbauküche","la cocina integrada"],["lüften","ventilar, airear"],["einziehen · ausziehen · umziehen","mudarse a · salir de · cambiarse de casa"],["sich teilen (+ Akk.)","compartir"],["sich beschweren über (+ Akk.)","quejarse de"],["sich entscheiden für (+ Akk.)","decidirse por"],["sich freuen auf (+ Akk.)","alegrarse por algo futuro"],["etwas reparieren lassen","mandar reparar algo"],["die Gelegenheit","la oportunidad"],["die Herausforderung","el reto"],["gesellig · einsam","sociable · solitario"],["günstig · teuer","barato · caro"],["hell · dunkel","luminoso · oscuro"],["schriftlich melden","avisar por escrito"]];
+document.getElementById('vTable').innerHTML=V.map(v=>`<tr><td>${esc(v[0])}</td><td>${esc(v[1])}</td></tr>`).join('');
+const T=[["Übe mit der Stoppuhr auf dem Handy. Jede Folie hat eine Zielzeit; insgesamt etwa 7 Minuten.","Practica con el cronómetro del celular. Cada diapositiva tiene un tiempo meta; en total unos 7 minutos."],["Lerne den Anfang und das Ende auswendig. In der Mitte darfst du auf das Handy schauen.","Memoriza el inicio y el final. En medio puedes mirar el celular."],["Im Nebensatz steht das Verb am Ende: „…, weil das Wohnen ein großer Teil unseres Alltags ist.“ Mach dort eine kleine Pause.","En la oración subordinada el verbo va al final. Haz una pequeña pausa ahí."],["Umlaute deutlich sprechen: Küche, Müll, lüften, günstiger, Räume, schön. Ü = Lippen rund wie bei „u“, aber „i“ sagen.","Pronuncia bien las diéresis: ü = labios redondos como «u», pero di «i»."],["Langsam sprechen: lieber 110 Wörter pro Minute als 150. Nach jeder Folie einmal atmen.","Habla despacio: mejor 110 palabras por minuto que 150. Respira después de cada diapositiva."],["Blickkontakt: Schau beim ersten Satz jeder Folie ins Publikum, nicht aufs Handy.","Contacto visual: en la primera frase de cada diapositiva mira al público, no al celular."],["Wenn du ein Wort vergisst: „Wie sagt man das? … Ich meine …“ und weitersprechen. Das ist B1-Niveau!","Si olvidas una palabra: «Wie sagt man das? … Ich meine …» y sigue. ¡Eso también es nivel B1!"],["Fragen am Ende: „Das ist eine gute Frage.“ · „Können Sie die Frage bitte wiederholen?“ · „Ich bin mir nicht sicher, aber ich glaube …“","Para las preguntas al final usa estas frases."]];
+document.getElementById('tips').innerHTML=T.map(t=>`<li>${esc(t[0])}<br><span class="es">${esc(t[1])}</span></li>`).join('');
+
+/* ---------- Folien + Sync ---------- */
+const slides=[...document.querySelectorAll('.slide')];
+let cur=0;
+try{const k=parseInt(localStorage.getItem('wohnen-slide'));if(k>=0&&k<N)cur=k}catch(e){}
+/* Live-Kanal über ntfy.sh (kostenlos, ohne Konto). Es wird nur die Foliennummer gesendet. */
+const CH='https://ntfy.sh/wohnen-a852e6bd1c60a7f8b95f';
+let es=null,liveOk=false;
+function render(){
+  slides.forEach((s,i)=>s.classList.toggle('cur',i===cur));
+  document.getElementById('bNum').textContent=`${cur+1} / ${N}`;
+  document.getElementById('rN').textContent=cur+1;
+  document.getElementById('rT').textContent=S[cur].t;
+  document.getElementById('rText').innerHTML=S[cur].p.map(p=>`<p>${mk(p)}</p>`).join('');
+  document.getElementById('rNext').textContent=cur<N-1?`Als Nächstes: ${S[cur+1].t}`:'Letzte Folie – danach Fragen beantworten.';
+  document.getElementById('rPrev').disabled=cur===0;
+  document.getElementById('rNextB').disabled=cur===N-1;
+  const before=S.slice(0,cur).reduce((a,s)=>a+s.sec,0);
+  document.getElementById('rPace').textContent=`Ziel: bis ${fmt(before+S[cur].sec)}`;
+  try{localStorage.setItem('wohnen-slide',cur)}catch(e){}
+}
+function go(n,local){
+  n=Math.max(0,Math.min(N-1,n));
+  if(local)send(n);
+  if(n===cur)return;
+  cur=n;render();
+  if(local&&!running&&mode()==='remote'&&n>0)startClock();
+}
+function setLive(t){const b=document.getElementById('bLive');b.classList.toggle('on',liveOk);document.getElementById('rLive').textContent=t}
+async function send(n){
+  try{const r=await fetch(CH,{method:'POST',body:String(n+1)});if(!r.ok)throw 0;liveOk=true;setLive('● Gesendet: Folie '+(n+1))}
+  catch(e){liveOk=false;setLive('✕ Nicht gesendet – bitte nochmal tippen')}
+}
+function take(txt){const n=parseInt(txt,10)-1;if(n>=0&&n<N&&n!==cur){cur=n;render()}}
+function connect(){
+  if(es)return;
+  fetch(CH+'/json?poll=1&since=latest').then(r=>r.text()).then(t=>{const l=t.trim().split('\n').filter(Boolean).pop();if(l){const j=JSON.parse(l);if(j.event==='message')take(j.message)}}).catch(()=>{});
+  es=new EventSource(CH+'/sse');
+  es.onopen=()=>{liveOk=true;setLive('● Live verbunden')};
+  es.onerror=()=>{liveOk=false;setLive('○ Verbindung unterbrochen – versuche erneut …')};
+  es.onmessage=e=>{try{const j=JSON.parse(e.data);if(j.event==='message')take(j.message)}catch(x){}};
+}
+/* Stoppuhr */
+let running=false,t0=0,acc=0,tick=null;
+const fmt=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
+function el(){return acc+(running?(Date.now()-t0)/1000:0)}
+function drawClock(){const s=el(),c=document.getElementById('clock');c.textContent=fmt(s);c.classList.toggle('warn',s>=390&&s<420);c.classList.toggle('over',s>=420)}
+function startClock(){if(running)return;running=true;t0=Date.now();tick=setInterval(drawClock,500);drawClock()}
+document.getElementById('clock').addEventListener('click',()=>{if(running){acc=el();running=false;clearInterval(tick);drawClock()}else startClock()});
+
+/* Bedienung */
+document.getElementById('rPrev').addEventListener('click',()=>go(cur-1,true));
+document.getElementById('rNextB').addEventListener('click',()=>go(cur+1,true));
+document.getElementById('bPrev').addEventListener('click',e=>{e.stopPropagation();go(cur-1,true)});
+document.getElementById('bNext').addEventListener('click',e=>{e.stopPropagation();go(cur+1,true)});
+document.getElementById('bFull').addEventListener('click',e=>{e.stopPropagation();const d=document.documentElement;(document.fullscreenElement?document.exitFullscreen():d.requestFullscreen?.())?.catch?.(()=>{})});
+document.getElementById('rMarks').addEventListener('change',e=>document.getElementById('rText').classList.toggle('nomark',!e.target.checked));
+document.getElementById('screen').addEventListener('click',e=>{if(e.target.closest('#bar'))return;go(e.clientX<innerWidth/3?cur-1:cur+1,true)});
+addEventListener('keydown',e=>{if(mode()!=='screen')return;
+  if(['ArrowRight','ArrowDown','PageDown',' ','Enter'].includes(e.key)){e.preventDefault();go(cur+1,true)}
+  else if(['ArrowLeft','ArrowUp','PageUp','Backspace'].includes(e.key)){e.preventDefault();go(cur-1,true)}
+  else if(e.key==='Home')go(0,true);else if(e.key==='End')go(N-1,true)});
+let sx=null;document.getElementById('remote').addEventListener('touchstart',e=>{sx=e.touches[0].clientX},{passive:true});
+document.getElementById('remote').addEventListener('touchend',e=>{if(sx==null)return;const dx=e.changedTouches[0].clientX-sx;if(Math.abs(dx)>70)go(cur+(dx<0?1:-1),true);sx=null});
+let hideT;const bar=document.getElementById('bar');
+addEventListener('mousemove',()=>{bar.classList.remove('hide');clearTimeout(hideT);hideT=setTimeout(()=>bar.classList.add('hide'),2500)});
+
+/* Ansichten */
+const mode=()=>{const h=location.hash;if(h==='#praesentation')return'screen';if(h==='#steuerung')return'remote';if(['#skript','#rede','#grammatik','#wortschatz','#tipps'].includes(h))return'script';return'start'};
+function route(){const m=mode();for(const [id,v] of [['start','start'],['screen','screen'],['remote','remote'],['script','script']])document.getElementById(id).classList.toggle('on',m===v);
+  if(m==='screen'||m==='remote')connect();
+  if(m==='script'&&location.hash!=='#skript'){const t=document.querySelector(location.hash);if(t)t.scrollIntoView()}else window.scrollTo(0,0);fit()}
+function fit(){const st=document.getElementById('stage');const k=Math.min(innerWidth/1600,innerHeight/900);st.style.transform=`translate(-50%,-50%) scale(${k})`}
+document.getElementById('goShow').addEventListener('click',()=>{try{const p=document.documentElement.requestFullscreen?.();p&&p.catch&&p.catch(()=>{})}catch(e){}location.hash='#praesentation'});
+document.getElementById('goCtl').addEventListener('click',()=>{location.hash='#steuerung'});
+document.addEventListener('fullscreenchange',fit);
+addEventListener('hashchange',route);addEventListener('resize',fit);
+render();route();drawClock();hideT=setTimeout(()=>bar.classList.add('hide'),3000);
+}
+</script>
+</body>
+</html>
