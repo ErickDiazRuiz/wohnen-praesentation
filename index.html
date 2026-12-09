@@ -108,7 +108,7 @@ table.cmp{width:100%;border-collapse:collapse;font-size:32px}
 .s-end .thanks{position:absolute;right:104px;bottom:88px;text-align:right;font:700 64px/1.05 'Barlow Condensed',sans-serif}
 .s-end .plate{background:#fff;color:var(--blue);box-shadow:0 0 0 3px #fff}
 /* Leinwand-Leiste */
-#bar{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);display:flex;gap:8px;align-items:center;background:#000a;color:#fff;padding:8px 10px;border-radius:999px;font-size:14px;transition:opacity .4s}
+#bar{z-index:10;position:fixed;left:50%;bottom:14px;transform:translateX(-50%);display:flex;gap:8px;align-items:center;background:#000a;color:#fff;padding:8px 10px;border-radius:999px;font-size:14px;transition:opacity .4s}
 #bar.hide{opacity:0;pointer-events:none}
 #bar button,#bar a{background:#ffffff1f;color:#fff;border:0;border-radius:999px;padding:8px 14px;text-decoration:none;min-height:36px;display:inline-flex;align-items:center}
 #bar button:focus-visible,#bar a:focus-visible{outline:2px solid var(--yel)}
@@ -128,7 +128,7 @@ table.cmp{width:100%;border-collapse:collapse;font-size:32px}
 .clock.warn{color:#ffcc29}.clock.over{color:#ff7a6b}
 .rsub{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:#9aa0aa;margin-top:8px;flex-wrap:wrap}
 .pill{margin-top:10px;border-radius:12px;padding:10px 12px;font:700 20px/1.1 'Barlow Condensed',sans-serif;letter-spacing:.3px;text-align:center}
-.pill.ok{background:#1f8f4e;color:#fff}.pill.bad{background:#c0392b;color:#fff;animation:blink 1.2s steps(2) infinite}.pill.wait{background:#2a2e36;color:#cfd3da}
+.pill.ok{background:#1f8f4e;color:#fff}.pill.idle{background:#e08a00;color:#16181d}.pill.bad{background:#c0392b;color:#fff;animation:blink 1.2s steps(2) infinite}.pill.wait{background:#2a2e36;color:#cfd3da}
 @keyframes blink{50%{opacity:.6}}
 .tvlive{position:fixed;top:12px;right:12px;font:600 14px/1 Barlow,sans-serif;padding:7px 11px;border-radius:999px;background:#0009;color:#fff;opacity:.75;z-index:5;pointer-events:none}
 .tvlive.ok{color:#7ee2a2}.tvlive.bad{color:#ff8a7a}
@@ -427,7 +427,7 @@ const ID='wohnen-a852e6bd1c60a7f8b95f';
 const CH='https://ntfy.sh/'+ID;
 const BROKERS=['wss://broker.hivemq.com:8884/mqtt','wss://broker.emqx.io:8084/mqtt','wss://test.mosquitto.org:8081/mqtt'];
 let role=null,clients=[],es=null,ntfyOk=false,seq=0,lastSeq=0,peerSeen=0,peerSlide=null,pendingUntil=0,beatT=null;
-const peerAlive=()=>peerSeen>0&&Date.now()-peerSeen<(clients.some(c=>c.connected)?3500:45000);
+const peerAlive=()=>peerSeen>0&&Date.now()-peerSeen<(clients.some(c=>c.connected)||!ntfyOk?3500:45000);
 function render(){
   slides.forEach((s,i)=>s.classList.toggle('cur',i===cur));
   document.getElementById('bNum').textContent=`${cur+1} / ${N}`;
@@ -443,44 +443,65 @@ function go(n,local){
   n=Math.max(0,Math.min(N-1,n));
   if(local&&role==='ctl'){seq=Math.max(seq+1,Date.now());pendingUntil=Date.now()+2500;pub('cmd',seq+':'+n);ntfy('c:'+seq+':'+n)}
   const changed=n!==cur;cur=n;if(changed)render();
-  if(local&&role==='tv'){pub('tv',String(cur));ntfy('t:'+cur)}
+  if(local&&role==='tv'){pub('tv',tvMsg());ntfy('t:'+cur)}
   if(local&&!running&&mode()==='remote'&&n>0)startClock();
   status();
 }
 /* Nachricht vom anderen Gerät */
 function hear(kind,val){
   if(role==='tv'){
-    if(kind==='bye'){peerSeen=0}
-    else if(kind==='ctl'){const was=peerAlive();peerSeen=Date.now();if(!was)pub('tv',String(cur))}
+    if(kind==='ctlbye'){peerSeen=0}
+    else if(kind==='ctl'){const was=peerAlive();peerSeen=Date.now();if(!was)pub('tv',tvMsg())}
     else if(kind==='cmd'){const [s,n]=val.split(':').map(Number);peerSeen=Date.now();
       if(Number.isInteger(s)&&Number.isInteger(n)&&n>=0&&n<N&&s>lastSeq){lastSeq=s;if(n!==cur){cur=n;render()}}
-      pub('tv',String(cur));ntfy('t:'+cur)}
-  }else if(role==='ctl'&&kind==='bye'){peerSeen=0}
-  else if(role==='ctl'&&kind==='tv'){const n=Number(val);if(!peerAlive()){pub('ctl','1');if(n===0&&cur>0&&peerSlide!==null){seq=Math.max(seq+1,Date.now());pendingUntil=Date.now()+2500;pub('cmd',seq+':'+cur)}}peerSeen=Date.now();
+      pub('tv',tvMsg());ntfy('t:'+cur)}
+  }else if(role==='ctl'&&kind==='tvbye'){peerSeen=0}
+  else if(role==='ctl'&&kind==='tv'){tvIdle=val.startsWith('s');const [nv,sv]=(tvIdle?val.slice(1):val).split(':');const n=Number(nv);
+    const fresh=sv&&sv!==peerSess;if(sv)peerSess=sv;
+    if(!peerAlive()||fresh){pub('ctl','1');if(fresh&&n===0&&cur>0&&peerSlide!==null&&Date.now()-tvLastTs<60000){seq=Math.max(seq+1,Date.now());pendingUntil=Date.now()+2500;pub('cmd',seq+':'+cur)}}peerSeen=Date.now();
+    tvLastTs=Date.now();
     if(Number.isInteger(n)&&n>=0&&n<N){peerSlide=n;if(Date.now()>pendingUntil&&n!==cur){cur=n;render()}}}
   status();
 }
 function pub(t,msg){for(const c of clients)if(c.connected)c.publish(ID+'/'+t,msg,{qos:0})}
 function ntfy(msg){if(!role)return;fetch(CH,{method:'POST',body:msg}).then(r=>{ntfyOk=r.ok;status()}).catch(()=>{ntfyOk=false;status()})}
-function startLive(r){
-  if(role)return;role=r;
-  if(window.mqtt){for(const url of BROKERS){try{
-    const c=mqtt.connect(url,{clientId:role+'-'+Math.random().toString(36).slice(2,10),keepalive:10,reconnectPeriod:2000,connectTimeout:8000,clean:true});
-    c.on('connect',()=>{c.subscribe(ID+'/'+(role==='tv'?'cmd':'tv'));c.subscribe(ID+'/'+(role==='tv'?'ctl':'tv')+'bye');if(role==='tv')c.subscribe(ID+'/ctl');beat();status()});
-    c.on('message',(t,m)=>{const k=t.slice(ID.length+1);hear(k.endsWith('bye')?'bye':k,String(m))});
-    c.on('close',status);c.on('error',()=>{});clients.push(c);
-  }catch(e){}}}
+/* Die Verbindung lebt so lange wie die Seite – egal, welche Ansicht gerade offen ist. */
+function makeClient(url){
+  const c=mqtt.connect(url,{clientId:'w-'+Math.random().toString(36).slice(2,10),keepalive:5,reconnectPeriod:1000,connectTimeout:6000,clean:true});
+  c._last=Date.now();c._url=url;
+  c.on('connect',()=>{c._last=Date.now();c.subscribe([ID+'/cmd',ID+'/tv',ID+'/ctl',ID+'/tvbye',ID+'/ctlbye']);beat();status()});
+  c.on('message',(t,m)=>{c._last=Date.now();hear(t.slice(ID.length+1),String(m))});
+  c.on('close',status);c.on('error',()=>{});
+  return c;
+}
+function makeNtfy(){
   try{es=new EventSource(CH+'/sse');
     es.onopen=()=>{ntfyOk=true;status()};es.onerror=()=>{ntfyOk=false;status()};
     es.onmessage=e=>{try{const j=JSON.parse(e.data);if(j.event!=='message')return;const m=String(j.message);
-      if(role==='tv'&&m.startsWith('c:'))hear('cmd',m.slice(2));else if(role==='tv'&&m==='b')hear('ctl','');
-      else if(role==='ctl'&&m.startsWith('t:'))hear('tv',m.slice(2))}catch(x){}}}catch(e){}
-  beatT=setInterval(beat,1000);setInterval(status,500);
-  if(role==='ctl')ntfy('b');
+      if(m.startsWith('c:'))hear('cmd',m.slice(2));else if(m==='b')hear('ctl','');else if(m.startsWith('t:'))hear('tv',m.slice(2))}catch(x){}}}catch(e){}
+}
+let liveStarted=false;
+function startLive(r){
+  if(r!==role){if(role)bye();role=r;peerSeen=0;peerSlide=null}
+  if(!liveStarted){liveStarted=true;
+    if(window.mqtt)for(const url of BROKERS){try{clients.push(makeClient(url))}catch(e){}}
+    makeNtfy();
+    beatT=setInterval(beat,1000);setInterval(()=>{watchdog();status()},500);
+  }
+  beat();if(role==='ctl')ntfy('b');status();
+}
+/* Wächter: hört ein Server nicht mal mehr das eigene Lebenszeichen, wird er neu verbunden. */
+function watchdog(){
+  const now=Date.now();
+  clients.forEach((c,i)=>{if(c.connected&&now-c._last>4000){try{c.end(true)}catch(e){}clients[i]=makeClient(c._url)}});
+  if(es&&es.readyState===2){es=null;makeNtfy()}
 }
 let nBeat=0;
+const SESS=Math.random().toString(36).slice(2,8);let peerSess=null,tvLastTs=0;
+const tvMsg=()=>(mode()==='screen'?'':'s')+cur+':'+SESS;
+let tvIdle=false;
 function beat(){
-  if(role==='tv')pub('tv',String(cur));else pub('ctl','1');
+  if(role==='tv')pub('tv',tvMsg());else pub('ctl','1');
   nBeat++;if(!clients.some(c=>c.connected)&&nBeat%20===0)ntfy(role==='tv'?'t:'+cur:'b');
 }
 function status(){
@@ -489,8 +510,8 @@ function status(){
   const up=clients.filter(c=>c.connected).length,ok=peerAlive();
   const lines=`Server: ${up}/${clients.length||3} · Reserve: ${ntfyOk?'✓':'✕'}`;
   if(role==='ctl'){
-    const p=document.getElementById('rLive');p.className='pill '+(ok?'ok':'bad');
-    p.textContent=ok?`● Präsentation live · Folie ${(peerSlide??cur)+1}`:(up||ntfyOk)?'● KEINE PRÄSENTATION GEFUNDEN':'● KEINE INTERNETVERBINDUNG';
+    const p=document.getElementById('rLive');p.className='pill '+(ok?(tvIdle?'idle':'ok'):'bad');
+    p.textContent=ok&&tvIdle?'● Präsentation offen, aber auf der Startseite':ok?`● Präsentation live · Folie ${(peerSlide??cur)+1}`:(up||ntfyOk)?'● KEINE PRÄSENTATION GEFUNDEN':'● KEINE INTERNETVERBINDUNG';
     document.getElementById('rNet').textContent=lines;
   }else{
     const b=document.getElementById('tvLive');b.className='tvlive '+(ok?'ok':'bad');
@@ -501,7 +522,9 @@ function status(){
 /* Bildschirm wach halten */
 let wl=null;async function wake(){try{if(navigator.wakeLock&&!wl){wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',()=>{wl=null})}}catch(e){}}
 function bye(){if(role)pub(role+'bye','1')}
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')bye();if(document.visibilityState==='visible'&&role){beat();wake();for(const c of clients)if(!c.connected)c.reconnect();status()}});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')bye();if(document.visibilityState==='visible'&&role){wake();
+  clients.forEach((c,i)=>{if(!c.connected||Date.now()-c._last>2500){try{c.end(true)}catch(e){}clients[i]=makeClient(c._url)}});
+  if(!es||es.readyState===2){es=null;makeNtfy()}beat();status()}});
 addEventListener('pagehide',()=>{bye();for(const c of clients)try{c.end(true)}catch(e){}});
 /* Stoppuhr */
 let running=false,t0=0,acc=0,tick=null;
@@ -528,7 +551,7 @@ addEventListener('mousemove',()=>{bar.classList.remove('hide');clearTimeout(hide
 /* Ansichten */
 const mode=()=>{const h=location.hash;if(h==='#praesentation')return'screen';if(h==='#steuerung')return'remote';if(['#skript','#rede','#grammatik','#wortschatz','#tipps'].includes(h))return'script';return'start'};
 function route(){const m=mode();for(const [id,v] of [['start','start'],['screen','screen'],['remote','remote'],['script','script']])document.getElementById(id).classList.toggle('on',m===v);
-  if(m==='screen')startLive('tv');if(m==='remote')startLive('ctl');if(m==='screen'||m==='remote')wake();
+  if(m==='screen')startLive('tv');if(m==='remote')startLive('ctl');if(m!=='screen'&&m!=='remote'&&role)beat();if(m==='screen'||m==='remote')wake();
   if(m==='script'&&location.hash!=='#skript'){const t=document.querySelector(location.hash);if(t)t.scrollIntoView()}else window.scrollTo(0,0);fit()}
 function fit(){const st=document.getElementById('stage');const k=Math.min(innerWidth/1600,innerHeight/900);st.style.transform=`translate(-50%,-50%) scale(${k})`}
 document.getElementById('goShow').addEventListener('click',()=>{try{const p=document.documentElement.requestFullscreen?.();p&&p.catch&&p.catch(()=>{})}catch(e){}location.hash='#praesentation'});
