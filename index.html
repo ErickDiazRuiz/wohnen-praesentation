@@ -177,7 +177,7 @@ ul.tips{padding-left:20px}ul.tips li{margin-bottom:10px}
     <h1>Wohnen in Deutschland</h1>
     <p>WG, Wohnheim oder alleine? · Erick · 14. Dezember</p>
     <div class="choose">
-      <button class="a" id="goShow">Präsentation<span>Auf dem Fernseher: startet im Vollbild</span></button>
+      <button class="a" id="goShow">Präsentation<span>Auf dem Computer, der zeigt: startet im Vollbild</span></button>
       <button class="b" id="goCtl">Steuerung<span>Auf dem Handy: Zurück und Weiter</span></button>
     </div>
     <div class="small"><a href="#skript">Skript, Grammatik und Wortschatz</a></div>
@@ -332,7 +332,7 @@ ul.tips{padding-left:20px}ul.tips li{margin-bottom:10px}
   <div class="howto">
     <b>So präsentierst du live</b> <span class="es">· Así presentas en vivo</span>
     <ol>
-      <li>Fernseher oder Laptop: die Webseite öffnen und auf <b>Präsentation</b> klicken. Sie startet im Vollbild. <span class="es">En la tele o la compu abre la web y pulsa «Präsentation»: arranca en pantalla completa.</span></li>
+      <li>Computer, der die Präsentation zeigt (z. B. der Computer des Lehrers): die Webseite öffnen und auf <b>Präsentation</b> klicken. Sie startet im Vollbild. <span class="es">En la compu que proyecta abre la web y pulsa «Präsentation»: arranca en pantalla completa.</span></li>
       <li>Handy: dieselbe Webseite öffnen und <b>Steuerung</b> wählen. <span class="es">En el celular abre la misma web y elige «Steuerung».</span></li>
       <li>Tippe auf <b>Weiter</b>: die Leinwand wechselt sofort. Auf dem Handy siehst du deinen Text und die Stoppuhr. <span class="es">Pulsa «Weiter»: la pantalla cambia al instante. En el celular ves tu texto y el cronómetro.</span></li>
       <li>Keine Verbindung? Am Laptop gehen auch die Pfeiltasten, die Leertaste oder ein Klick. <span class="es">Sin conexión, usa las flechas, la barra espaciadora o un clic en la compu.</span></li>
@@ -487,11 +487,11 @@ function status(){
   const lines=`Server: ${up}/${clients.length||3} · Reserve: ${ntfyOk?'✓':'✕'}`;
   if(role==='ctl'){
     const p=document.getElementById('rLive');p.className='pill '+(ok?'ok':'bad');
-    p.textContent=ok?`● LIVE · TV zeigt Folie ${(peerSlide??cur)+1}`:(up||ntfyOk)?'● KEIN TV GEFUNDEN':'● KEINE INTERNETVERBINDUNG';
+    p.textContent=ok?`● Präsentation live · Folie ${(peerSlide??cur)+1}`:(up||ntfyOk)?'● KEINE PRÄSENTATION GEFUNDEN':'● KEINE INTERNETVERBINDUNG';
     document.getElementById('rNet').textContent=lines;
   }else{
     const b=document.getElementById('tvLive');b.className='tvlive '+(ok?'ok':'bad');
-    b.textContent=ok?'● Handy verbunden':'● Kein Handy';b.title=lines;
+    b.textContent=ok?'● Steuerung verbunden':'● Keine Steuerung';b.title=lines;
     document.getElementById('bLive').classList.toggle('on',ok);
   }
 }
