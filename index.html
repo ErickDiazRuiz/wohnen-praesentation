@@ -418,14 +418,14 @@ let cur=0;
 try{const k=parseInt(localStorage.getItem('wohnen-slide'));if(k>=0&&k<N)cur=k}catch(e){}
 /* ---------- Live-Verbindung ----------
    Zwei Wege gleichzeitig, damit nichts ausfällt:
-   1) MQTT über drei öffentliche Server (HiveMQ, EMQX, Mosquitto), Herzschlag alle 4 s
+   1) MQTT über drei öffentliche Server (HiveMQ, EMQX, Mosquitto), Herzschlag jede Sekunde
    2) ntfy.sh über Port 443 als Reserve
    Gesendet wird nur die Foliennummer. */
 const ID='wohnen-a852e6bd1c60a7f8b95f';
 const CH='https://ntfy.sh/'+ID;
 const BROKERS=['wss://broker.hivemq.com:8884/mqtt','wss://broker.emqx.io:8084/mqtt','wss://test.mosquitto.org:8081/mqtt'];
 let role=null,clients=[],es=null,ntfyOk=false,seq=0,lastSeq=0,peerSeen=0,peerSlide=null,pendingUntil=0,beatT=null;
-const peerAlive=()=>Date.now()-peerSeen<(clients.some(c=>c.connected)?12000:45000);
+const peerAlive=()=>peerSeen>0&&Date.now()-peerSeen<(clients.some(c=>c.connected)?3500:45000);
 function render(){
   slides.forEach((s,i)=>s.classList.toggle('cur',i===cur));
   document.getElementById('bNum').textContent=`${cur+1} / ${N}`;
@@ -449,11 +449,13 @@ function go(n,local){
 /* Nachricht vom anderen Gerät */
 function hear(kind,val){
   if(role==='tv'){
-    if(kind==='ctl'){peerSeen=Date.now()}
+    if(kind==='bye'){peerSeen=0}
+    else if(kind==='ctl'){const was=peerAlive();peerSeen=Date.now();if(!was)pub('tv',String(cur))}
     else if(kind==='cmd'){const [s,n]=val.split(':').map(Number);peerSeen=Date.now();
       if(Number.isInteger(s)&&Number.isInteger(n)&&n>=0&&n<N&&s>lastSeq){lastSeq=s;if(n!==cur){cur=n;render()}}
       pub('tv',String(cur));ntfy('t:'+cur)}
-  }else if(role==='ctl'&&kind==='tv'){const n=Number(val);peerSeen=Date.now();
+  }else if(role==='ctl'&&kind==='bye'){peerSeen=0}
+  else if(role==='ctl'&&kind==='tv'){const n=Number(val);if(!peerAlive())pub('ctl','1');peerSeen=Date.now();
     if(Number.isInteger(n)&&n>=0&&n<N){peerSlide=n;if(Date.now()>pendingUntil&&n!==cur){cur=n;render()}}}
   status();
 }
@@ -463,8 +465,8 @@ function startLive(r){
   if(role)return;role=r;
   if(window.mqtt){for(const url of BROKERS){try{
     const c=mqtt.connect(url,{clientId:role+'-'+Math.random().toString(36).slice(2,10),keepalive:10,reconnectPeriod:2000,connectTimeout:8000,clean:true});
-    c.on('connect',()=>{c.subscribe(ID+'/'+(role==='tv'?'cmd':'tv'));if(role==='tv')c.subscribe(ID+'/ctl');beat();status()});
-    c.on('message',(t,m)=>hear(t.slice(ID.length+1),String(m)));
+    c.on('connect',()=>{c.subscribe(ID+'/'+(role==='tv'?'cmd':'tv'));c.subscribe(ID+'/'+(role==='tv'?'ctl':'tv')+'bye');if(role==='tv')c.subscribe(ID+'/ctl');beat();status()});
+    c.on('message',(t,m)=>{const k=t.slice(ID.length+1);hear(k.endsWith('bye')?'bye':k,String(m))});
     c.on('close',status);c.on('error',()=>{});clients.push(c);
   }catch(e){}}}
   try{es=new EventSource(CH+'/sse');
@@ -472,13 +474,13 @@ function startLive(r){
     es.onmessage=e=>{try{const j=JSON.parse(e.data);if(j.event!=='message')return;const m=String(j.message);
       if(role==='tv'&&m.startsWith('c:'))hear('cmd',m.slice(2));else if(role==='tv'&&m==='b')hear('ctl','');
       else if(role==='ctl'&&m.startsWith('t:'))hear('tv',m.slice(2))}catch(x){}}}catch(e){}
-  beatT=setInterval(beat,4000);setInterval(status,1000);
+  beatT=setInterval(beat,1000);setInterval(status,500);
   if(role==='ctl')ntfy('b');
 }
 let nBeat=0;
 function beat(){
   if(role==='tv')pub('tv',String(cur));else pub('ctl','1');
-  nBeat++;if(!clients.some(c=>c.connected)&&nBeat%5===0)ntfy(role==='tv'?'t:'+cur:'b');
+  nBeat++;if(!clients.some(c=>c.connected)&&nBeat%20===0)ntfy(role==='tv'?'t:'+cur:'b');
 }
 function status(){
   if(!role)return;
@@ -497,8 +499,9 @@ function status(){
 }
 /* Bildschirm wach halten */
 let wl=null;async function wake(){try{if(navigator.wakeLock&&!wl){wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',()=>{wl=null})}}catch(e){}}
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&role){wake();for(const c of clients)if(!c.connected)c.reconnect();status()}});
-addEventListener('pagehide',()=>{for(const c of clients)try{c.end(true)}catch(e){}});
+function bye(){if(role)pub(role+'bye','1')}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')bye();if(document.visibilityState==='visible'&&role){beat();wake();for(const c of clients)if(!c.connected)c.reconnect();status()}});
+addEventListener('pagehide',()=>{bye();for(const c of clients)try{c.end(true)}catch(e){}});
 /* Stoppuhr */
 let running=false,t0=0,acc=0,tick=null;
 const fmt=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
