@@ -124,11 +124,14 @@ button{font:inherit;cursor:pointer}
 /* 7 Zukunft */
 .s7{padding:0;background:#6f8a60}
 .s7 .bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.s7:after{content:"";position:absolute;inset:auto 0 0 0;height:260px;background:linear-gradient(0deg,#0000002e,#0000)}
-.s7 .txt{position:absolute;z-index:1;left:64px;bottom:56px;padding:22px 30px;border-radius:22px}
+.s7 .bg{object-position:50% 60%}
+.s7:after{content:"";position:absolute;inset:0 0 auto 0;height:300px;background:linear-gradient(180deg,#1c2a3a40,#0000)}
+.s7 .txt{position:absolute;z-index:1;left:64px;top:56px;padding:24px 32px;border-radius:24px}
 .s7 .txt .kick{margin-bottom:10px}
-.s7 .txt b{font:600 38px/1.1 Sora,sans-serif;letter-spacing:-1px}
-.s7 .thanks{position:absolute;z-index:1;right:64px;bottom:56px;padding:18px 34px;border-radius:22px;font:700 60px/1 Sora,sans-serif;letter-spacing:-2px;color:#4f6c44}
+.s7 .txt b{font:600 40px/1.1 Sora,sans-serif;letter-spacing:-1px}
+.s7 .thanks{position:absolute;z-index:1;right:64px;top:56px;padding:22px 44px;border-radius:26px;font:700 96px/1 Sora,sans-serif;letter-spacing:-3px;background:linear-gradient(160deg,#ffffffe0,#ffffffa6);border:1px solid #fff;box-shadow:0 30px 60px -28px #1c2a3a99}
+.s7 .thanks span{background:linear-gradient(135deg,#b06a60,#4f6c44);-webkit-background-clip:text;background-clip:text;color:transparent}
+.s7 .no{top:auto;bottom:40px}
 .s7 .no{z-index:1}
 /* Leinwand-Leiste */
 #bar{z-index:10;position:fixed;left:50%;bottom:14px;transform:translateX(-50%);display:flex;gap:8px;align-items:center;background:#000a;color:#fff;padding:8px 10px;border-radius:999px;font-size:14px;transition:opacity .4s}
@@ -336,10 +339,10 @@ ul.tips{padding-left:20px}ul.tips li{margin-bottom:10px}
 </div>
 
 <div class="slide s7" data-t="Zukunft">
-  <img class="bg" src="img/dorf.jpg" alt="Kleines Dorf zwischen grünen Hügeln">
+  <img class="bg" src="img/dorf.jpg" alt="Dorf im Tal zwischen bewaldeten Bergen">
   <div class="no">7</div>
   <div class="txt glass"><div class="kick">In Zukunft</div><b>Ein Dorf in Süddeutschland</b></div>
-  <div class="thanks glass">Danke!</div>
+  <div class="thanks"><span>Danke!</span></div>
 </div>
 
 </div>
