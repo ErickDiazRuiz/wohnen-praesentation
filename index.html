@@ -8,13 +8,13 @@
 <meta http-equiv="Expires" content="0">
 <title>Wohnen in Deutschland: WG, Wohnheim oder alleine?</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;700&family=Barlow:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700&family=Inter:wght@400;500;600&display=swap">
 <style>
 /*
 VOICE: ruhig, persönlich – ein Weg von Lima über Bad Vilbel nach Frankfurt.
 IDEA: ein Fotoalbum des eigenen Wohnens, echte Fotos für Orte, einfache Grafiken für Zahlen.
-PICTURE: Ericks Fotos (Lima, WG, Wohnheim), Zeitleiste, Vergleichsbalken, gezeichnetes Bergdorf.
-COLOUR and TYPE: trockene Pastelltöne – Sand #ece4d6, Salbei #c5d1b8, Altrosa #e3c4bd, Graublau #c3d0da, Tinte #2f3437; Barlow Condensed + Barlow.
+PICTURE: Fotos (Lima, WG, Wohnheim, Dorf), gezeichnete Waage, Schritt-Karten, Vergleichskarten mit Haken und Kreuz.
+COLOUR and TYPE: weiche Pastell-Verläufe (Altrosa, Salbei, Graublau auf Creme), Glas-Karten mit Tiefe; Sora + Inter.
 LAYOUT: 16:9-Bühne skaliert auf jede Leinwand; Handy = dunkle Fernbedienung mit Redetext; Skript = ruhiges Dokument.
 */
 :root{color-scheme:light dark;--paper:#f6f2ea;--sand:#ece4d6;--sand2:#e3d3b4;--sage:#c5d1b8;--rose:#e3c4bd;--blue:#c3d0da;--ink:#2f3437;--soft:#5b6064;--line:#ddd5c6;
@@ -22,7 +22,7 @@ LAYOUT: 16:9-Bühne skaliert auf jede Leinwand; Handy = dunkle Fernbedienung mit
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
-body{background:var(--bg);color:var(--fg);font:16px/1.55 Barlow,Arial,sans-serif;overflow-x:clip}
+body{background:var(--bg);color:var(--fg);font:16px/1.55 Inter,Arial,sans-serif;overflow-x:clip}
 button{font:inherit;cursor:pointer}
 .view{display:none}.view.on{display:block}
 
@@ -30,11 +30,11 @@ button{font:inherit;cursor:pointer}
 #start.on{display:grid}
 #start{min-height:100dvh;background:#ece4d6;color:#2f3437;place-items:center;padding:24px}
 #start .in{width:min(760px,100%);text-align:center}
-#start h1{font:700 clamp(44px,8vw,88px)/.95 'Barlow Condensed',sans-serif;margin:0 0 10px;text-wrap:balance}
+#start h1{font:700 clamp(44px,8vw,88px)/.95 Sora,sans-serif;margin:0 0 10px;text-wrap:balance}
 #start p{font-size:18px;margin:0 0 34px}
 .choose{display:grid;grid-template-columns:1fr 1fr;gap:16px}
-.choose button{border:0;border-radius:22px;min-height:180px;padding:22px;display:flex;flex-direction:column;justify-content:center;gap:8px;font:700 clamp(30px,5vw,44px)/1 'Barlow Condensed',sans-serif;box-shadow:0 10px 24px #0003}
-.choose button span{font:500 16px/1.3 Barlow,sans-serif}
+.choose button{border:0;border-radius:22px;min-height:180px;padding:22px;display:flex;flex-direction:column;justify-content:center;gap:8px;font:700 clamp(30px,5vw,44px)/1 Sora,sans-serif;box-shadow:0 10px 24px #0003}
+.choose button span{font:500 16px/1.3 Inter,sans-serif}
 .choose .a{background:#c3d0da;color:#2f3437}.choose .b{background:#2f3437;color:#ece4d6}
 .choose button:focus-visible{outline:4px solid #fff}
 #start .small{margin-top:26px;font-size:15px}#start .small a{color:#2f3437}
@@ -42,92 +42,93 @@ button{font:inherit;cursor:pointer}
 /* ---------- Leinwand ---------- */
 #screen{position:fixed;inset:0;background:#1d1f21;overflow:hidden}
 #stage{position:absolute;left:50%;top:50%;width:1600px;height:900px;transform-origin:center;}
-.slide{position:absolute;inset:0;background:var(--sand);color:var(--ink);padding:84px 100px;opacity:0;visibility:hidden;transition:opacity .5s ease,visibility .5s;overflow:hidden}
+.slide{position:absolute;inset:0;color:var(--ink);padding:80px 96px;opacity:0;visibility:hidden;transition:opacity .6s ease,visibility .6s;overflow:hidden;
+  background:radial-gradient(900px 600px at 8% 0%,#f3dfd8 0,transparent 60%),radial-gradient(900px 700px at 100% 100%,#d9e4d3 0,transparent 60%),radial-gradient(700px 500px at 90% 5%,#dbe3ea 0,transparent 60%),#f7f2ea}
 .slide.cur{opacity:1;visibility:visible}
-.slide h2{font:600 72px/1.02 'Barlow Condensed',Arial Narrow,sans-serif;margin:0 0 36px;max-width:1200px}
+.slide h2{font:600 64px/1.08 Sora,Arial,sans-serif;letter-spacing:-1.5px;margin:0 0 34px;max-width:1150px}
 .slide p{margin:0}
-.kick{font:600 22px/1 Barlow,sans-serif;letter-spacing:.5px;color:var(--soft);margin-bottom:14px}
-.no{position:absolute;right:64px;top:56px;font:600 26px/1 Barlow,sans-serif;color:var(--soft)}
-.ph{display:block;width:100%;height:100%;object-fit:cover;border-radius:22px}
-.chip{display:inline-block;background:var(--paper);border-radius:999px;padding:12px 24px;font:500 28px/1 Barlow,sans-serif;margin:0 10px 12px 0}
-.num{font:600 150px/.9 'Barlow Condensed',sans-serif;letter-spacing:-2px}
+.kick{font:500 22px/1 Inter,Arial,sans-serif;color:#8a6f68;margin-bottom:16px;display:flex;align-items:center;gap:12px}
+.kick:before{content:"";width:34px;height:3px;border-radius:2px;background:linear-gradient(90deg,#c98d84,#a7bd9a)}
+.no{position:absolute;right:64px;top:58px;width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font:600 22px/1 Sora,sans-serif;color:var(--soft);background:#ffffffa6;box-shadow:0 6px 20px -8px #5a463d55}
+.glass{background:linear-gradient(160deg,#ffffffcc,#ffffff80);border:1px solid #ffffffd9;border-radius:28px;box-shadow:0 30px 60px -30px #5a463d59,0 2px 6px #5a463d14}
+.ph{display:block;width:100%;height:100%;object-fit:cover;border-radius:26px;box-shadow:0 30px 60px -28px #3d2f2a80}
+.chip{display:inline-flex;align-items:center;gap:10px;background:#ffffffb3;border:1px solid #ffffffe6;border-radius:999px;padding:13px 24px;font:500 26px/1 Inter,sans-serif;margin:0 10px 12px 0;box-shadow:0 8px 20px -12px #5a463d59}
+.chip i{width:10px;height:10px;border-radius:50%;background:#a7bd9a}
+.num{font:700 160px/.9 Sora,sans-serif;letter-spacing:-6px;background:linear-gradient(135deg,#b06a60,#d4a093);-webkit-background-clip:text;background-clip:text;color:transparent}
 /* 0 Cover */
 .s0{padding:0;background:#3a3633}
-.s0 .bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.9}
-.s0 .card{position:absolute;left:100px;top:50%;transform:translateY(-50%);width:880px;background:#f4efe6ee;border-radius:28px;padding:64px 64px 56px}
-.s0 h1{font:600 104px/.95 'Barlow Condensed',sans-serif;margin:0 0 18px;color:var(--ink)}
-.s0 .sub{font:500 44px/1.1 'Barlow Condensed',sans-serif;color:#6d5a55}
-.s0 .who{margin-top:44px;font:500 26px/1.4 Barlow,sans-serif;color:var(--soft)}
-/* 1 Agenda */
-.s1,.s4,.s6{display:flex;flex-direction:column}.s1 .path,.s4 .tl,.s6 .cmp{margin-block:auto}
-.s1{background:var(--paper)}
-.path{display:grid;grid-template-columns:repeat(4,1fr);gap:30px;margin-top:24px;position:relative}
-.path:before{content:"";position:absolute;left:12%;right:12%;top:215px;height:6px;border-radius:3px;background:var(--line)}
+.s0 .bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.95}
+.s0:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#f3dfd8cc 0%,#f3dfd855 45%,transparent 75%)}
+.s0 .card{position:absolute;z-index:1;left:96px;top:50%;transform:translateY(-50%);width:860px;padding:66px 66px 58px;background:linear-gradient(160deg,#fffaf3e6,#fffaf3b3);border:1px solid #fffffff2;border-radius:34px;box-shadow:0 40px 80px -30px #2a1f1a99}
+.s0 h1{font:700 92px/1 Sora,sans-serif;letter-spacing:-3px;margin:0 0 22px;color:var(--ink)}
+.s0 .sub{font:500 40px/1.15 Sora,sans-serif;letter-spacing:-.5px;background:linear-gradient(90deg,#b06a60,#7f9a72);-webkit-background-clip:text;background-clip:text;color:transparent}
+.s0 .who{margin-top:46px;font:500 25px/1.4 Inter,sans-serif;color:var(--soft);display:flex;gap:14px;flex-wrap:wrap}
+.s0 .who span{background:#ffffffb3;border-radius:999px;padding:9px 18px}
+/* 1 Weg */
+.s1,.s4,.s6{display:flex;flex-direction:column}.s1 .path,.s4 .tl,.s6 .cards{margin-block:auto}
+.path{display:grid;grid-template-columns:repeat(4,1fr);gap:28px;position:relative}
 .stop{position:relative;text-align:center}
-.stop .pic{width:330px;height:430px;margin:0 auto;border-radius:24px;overflow:hidden;background:var(--sage)}
+.stop .pic{width:320px;height:420px;margin:0 auto;border-radius:30px;overflow:hidden;box-shadow:0 30px 60px -28px #3d2f2a80;position:relative}
 .stop .pic img{width:100%;height:100%;object-fit:cover}
-.stop b{display:block;font:600 52px/1 'Barlow Condensed',sans-serif;margin-top:26px}
-.stop span{font:400 26px/1.2 Barlow,sans-serif;color:var(--soft)}
-.stop .me{display:grid;place-items:center;background:var(--rose)}
-/* 2 Peru */
-.s2{padding:0;background:var(--paper)}
-.s2 .top{height:420px;position:relative}
-.s2 .top img{width:100%;height:100%;object-fit:cover}
-.s2 .top .tag{position:absolute;left:100px;bottom:28px;background:#f4efe6ee;border-radius:14px;padding:12px 22px;font:600 26px/1 Barlow,sans-serif}
-.s2 .low{padding:44px 100px 0;display:grid;grid-template-columns:1fr 1fr;gap:40px}
-.vsbox{border-radius:24px;padding:36px 36px;display:grid;grid-template-columns:180px minmax(0,1fr);gap:28px;align-items:center;min-height:330px}
-.vsbox svg{width:180px;height:135px}
-.vsbox h3{font:600 58px/1 'Barlow Condensed',sans-serif;margin:0 0 14px}
-.vsbox p{font:400 30px/1.3 Barlow,sans-serif;color:var(--soft)}
-.pe{background:var(--rose)}.de{background:var(--sage)}
+.stop .pic .st{position:absolute;left:18px;top:18px;width:46px;height:46px;border-radius:50%;background:#fffaf3e6;display:grid;place-items:center;font:600 20px/1 Sora,sans-serif}
+.stop b{display:block;font:600 44px/1 Sora,sans-serif;letter-spacing:-1px;margin-top:28px}
+.stop span{font:400 24px/1.3 Inter,sans-serif;color:var(--soft)}
+.stop .me{display:grid;place-items:center;background:linear-gradient(160deg,#f0d3cb,#dcc7e0)}
+.arrow{position:absolute;top:196px;width:28px;height:28px;color:#b8a598}
+/* 2 Peru – Waage */
+.s2{display:grid;grid-template-columns:1fr;grid-template-rows:auto 1fr}
+.scale{position:relative;height:640px}
+.scale svg{position:absolute;inset:0;width:100%;height:100%}
+.pan{position:absolute;width:520px;text-align:center}
+.pan h3{font:600 56px/1 Sora,sans-serif;letter-spacing:-1.5px;margin:0 0 10px}
+.pan p{font:400 27px/1.35 Inter,sans-serif;color:var(--soft)}
+.pan.l{left:76px;top:290px}.pan.r{left:809px;top:395px}
+.pan.l h3{color:#a86a60}.pan.r h3{color:#5f7d53}
 /* 3 WG */
-.s3{display:grid;grid-template-columns:900px 1fr;gap:56px;padding:84px 100px}
-.duo{display:grid;grid-template-columns:1fr 1fr;gap:20px;height:732px}
-.duo figure{margin:0;position:relative}
-.duo figcaption{position:absolute;left:16px;bottom:16px;background:#f4efe6ee;border-radius:10px;padding:8px 14px;font:600 22px/1 Barlow,sans-serif}
-.s3 .side{display:flex;flex-direction:column;justify-content:center}
-.s3 .num{color:#a0605a}
-.s3 .unit{font:500 34px/1 Barlow,sans-serif;color:var(--soft);margin:6px 0 40px}
+.s3{display:grid;grid-template-columns:800px 1fr;gap:72px;align-items:center;padding:80px 96px}
+.s3 figure{margin:0;position:relative;height:720px}
+.cap{position:absolute;left:22px;bottom:22px;background:#fffaf3e6;border-radius:14px;padding:10px 18px;font:600 22px/1 Inter,sans-serif;box-shadow:0 8px 20px -10px #0005}
+.s3 .unit{font:500 32px/1 Inter,sans-serif;color:var(--soft);margin:10px 0 44px}
 /* 4 Suche */
-.s4{background:var(--paper)}
-.tl{display:grid;grid-template-columns:repeat(4,1fr);position:relative}
-.tl:before{content:"";position:absolute;left:12%;right:12%;top:72px;height:6px;border-radius:3px;background:var(--line)}
-.st{position:relative;text-align:center;padding:0 14px}
-.st .dot{width:150px;height:150px;border-radius:50%;margin:0 auto 30px;display:grid;place-items:center;font:600 34px/1 'Barlow Condensed',sans-serif;background:var(--blue)}
-.st:nth-child(2) .dot{background:var(--sand2);font-size:60px}
-.st:nth-child(3) .dot{background:var(--rose)}
-.st:nth-child(4) .dot{background:var(--sage)}
-.st b{display:block;font:600 46px/1.05 'Barlow Condensed',sans-serif;margin-bottom:12px}
-.st span{font:400 26px/1.3 Barlow,sans-serif;color:var(--soft)}
+.tl{display:grid;grid-template-columns:repeat(4,1fr);gap:26px}
+.stp{padding:40px 30px 36px;text-align:left;position:relative}
+.stp .ic{width:84px;height:84px;border-radius:24px;display:grid;place-items:center;font:700 34px/1 Sora,sans-serif;margin-bottom:28px;color:#3b3f42;box-shadow:inset 0 1px 0 #fff9,0 12px 24px -14px #5a463d80}
+.stp:nth-child(1) .ic{background:linear-gradient(140deg,#dbe5ee,#b9cad8)}
+.stp:nth-child(2) .ic{background:linear-gradient(140deg,#f3e6cc,#e2cfa4)}
+.stp:nth-child(3) .ic{background:linear-gradient(140deg,#f4ddd7,#e1b9b0)}
+.stp:nth-child(4) .ic{background:linear-gradient(140deg,#e3ecdb,#bdd0b1)}
+.stp b{display:block;font:600 38px/1.1 Sora,sans-serif;letter-spacing:-1px;margin-bottom:14px}
+.stp span{font:400 25px/1.35 Inter,sans-serif;color:var(--soft)}
+.stp .step{position:absolute;right:28px;top:30px;font:600 20px/1 Inter,sans-serif;color:#b8a598}
+.stp.done{background:linear-gradient(160deg,#eef4e8f2,#dfe9d6cc)}
 /* 5 Wohnheim */
-.s5{display:grid;grid-template-columns:720px 1fr;gap:56px;padding:84px 100px}
-.s5 .pic{height:732px}
-.facts{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-content:start}
-.f{background:var(--paper);border-radius:20px;padding:22px 26px}
-.f b{display:block;font:600 52px/1 'Barlow Condensed',sans-serif}
-.f span{font:400 24px/1.25 Barlow,sans-serif;color:var(--soft)}
-.f.hi{background:var(--sage)}
-.heart{margin-top:18px;font:500 26px/1.2 Barlow,sans-serif;color:#8a5e58;display:flex;align-items:center;gap:12px}
+.s5{display:grid;grid-template-columns:760px 1fr;gap:60px;padding:80px 96px}
+.pics{display:grid;grid-template-rows:1fr 290px;grid-template-columns:1fr 1fr;gap:20px;height:740px}
+.pics .big{grid-column:1/3;position:relative}
+.pics figure{margin:0;position:relative;min-height:0;overflow:hidden;border-radius:26px}
+.facts{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.f{padding:24px 28px}
+.f b{display:block;font:700 48px/1.05 Sora,sans-serif;letter-spacing:-1.5px}
+.f span{font:400 23px/1.3 Inter,sans-serif;color:var(--soft)}
+.f.hi{background:linear-gradient(150deg,#e8f0e1f2,#cfdfc4d9)}
+.f.hi b{color:#4f6c44}
 /* 6 Meinung */
-.s6{background:var(--paper)}
-.cmp{display:grid;grid-template-columns:230px repeat(3,1fr);font:400 30px/1.2 Barlow,sans-serif}
-.cmp>div{padding:34px 22px;border-bottom:3px solid var(--line);display:flex;align-items:center;gap:14px}
-.cmp .h{font:600 44px/1 'Barlow Condensed',sans-serif;border-bottom:0}
-.cmp .k{font-weight:600;color:var(--soft)}
-.cmp .win{background:#dfe8d6}
-.cmp .h.win{border-radius:18px 18px 0 0;flex-direction:column;align-items:flex-start;gap:8px}
-.cmp .h.win small{font:600 20px/1 Barlow,sans-serif;color:#4d6343}
-.bar{flex:none;width:150px;height:18px;border-radius:9px;background:#e4dfd4;position:relative;overflow:hidden}
-.bar i{position:absolute;left:0;top:0;bottom:0;border-radius:9px;background:var(--ink)}
-.cmp .win .bar i{background:#5d7a50}
-.cmp em{font-style:normal;font-size:25px;color:var(--soft)}
+.cards{display:grid;grid-template-columns:1fr 1.12fr 1fr;gap:28px;align-items:center}
+.opt{padding:40px 38px}
+.opt h3{font:600 46px/1 Sora,sans-serif;letter-spacing:-1px;margin:0 0 30px;display:flex;justify-content:space-between;align-items:center}
+.opt ul{list-style:none;margin:0;padding:0;display:grid;gap:20px}
+.opt li{display:flex;align-items:center;gap:16px;font:500 29px/1.2 Inter,sans-serif}
+.opt li svg{flex:none;width:40px;height:40px}
+.opt.win{padding:52px 44px;background:linear-gradient(160deg,#f3f8ef,#d9e7cf);box-shadow:0 40px 70px -28px #4f6c4499,0 2px 6px #4f6c4422;border-color:#fff}
+.badge{font:600 19px/1 Inter,sans-serif;background:#4f6c44;color:#fff;border-radius:999px;padding:9px 14px;letter-spacing:0}
 /* 7 Zukunft */
-.s7{padding:0;background:#dfe6ea}
-.s7 svg.land{position:absolute;inset:0;width:100%;height:100%}
-.s7 .txt{position:absolute;left:100px;top:84px;width:760px}
-.s7 h2{margin-bottom:24px}
-.s7 .chip{background:#f4efe6ee}
-.s7 .thanks{position:absolute;right:100px;bottom:70px;font:600 120px/1 'Barlow Condensed',sans-serif;color:var(--ink)}
+.s7{padding:0;background:#6f8a60}
+.s7 .bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.s7:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#f7f2eaf2 0%,#f7f2eacc 38%,#f7f2ea00 68%)}
+.s7 .txt{position:absolute;z-index:1;left:96px;top:110px;width:720px}
+.s7 h2{margin-bottom:30px}
+.s7 .thanks{position:absolute;z-index:1;left:96px;bottom:90px;font:700 128px/1 Sora,sans-serif;letter-spacing:-5px;background:linear-gradient(135deg,#b06a60,#7f9a72);-webkit-background-clip:text;background-clip:text;color:transparent}
+.s7 .no{z-index:1}
 /* Leinwand-Leiste */
 #bar{z-index:10;position:fixed;left:50%;bottom:14px;transform:translateX(-50%);display:flex;gap:8px;align-items:center;background:#000a;color:#fff;padding:8px 10px;border-radius:999px;font-size:14px;transition:opacity .4s}
 #bar.hide{opacity:0;pointer-events:none}
@@ -142,26 +143,26 @@ button{font:inherit;cursor:pointer}
 #remote{height:100dvh;flex-direction:column;background:#121418;color:#eceae4;padding:0 12px calc(12px + env(safe-area-inset-bottom));gap:12px;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:manipulation}
 .rtop{padding:14px 4px 10px;border-bottom:1px solid #2c3038}
 .rrow{display:flex;justify-content:space-between;align-items:center;gap:10px}
-.rnum{font:700 40px/1 'Barlow Condensed',sans-serif}
+.rnum{font:700 40px/1 Sora,sans-serif}
 .rnum small{font-size:22px;color:#9aa0aa;font-weight:500}
-.rttl{font:600 17px/1.2 Barlow,sans-serif;color:#e3c4bd;margin-top:4px}
-.clock{font:700 30px/1 'Barlow Condensed',sans-serif;font-variant-numeric:tabular-nums;background:#23262d;border:0;color:#eceae4;padding:10px 14px;border-radius:12px;min-height:48px}
+.rttl{font:600 17px/1.2 Inter,sans-serif;color:#e3c4bd;margin-top:4px}
+.clock{font:700 30px/1 Sora,sans-serif;font-variant-numeric:tabular-nums;background:#23262d;border:0;color:#eceae4;padding:10px 14px;border-radius:12px;min-height:48px}
 .clock.warn{color:#e3d3b4}.clock.over{color:#ff7a6b}
 .rsub{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:#9aa0aa;margin-top:8px;flex-wrap:wrap}
-.pill{margin-top:10px;border-radius:12px;padding:10px 12px;font:700 20px/1.1 'Barlow Condensed',sans-serif;letter-spacing:.3px;text-align:center}
+.pill{margin-top:10px;border-radius:12px;padding:10px 12px;font:700 20px/1.1 Sora,sans-serif;letter-spacing:.3px;text-align:center}
 .pill.ok{background:#1f8f4e;color:#fff}.pill.idle{background:#e08a00;color:#16181d}.pill.bad{background:#c0392b;color:#fff;animation:blink 1.2s steps(2) infinite}.pill.wait{background:#2a2e36;color:#cfd3da}
 @keyframes blink{50%{opacity:.6}}
-.tvlive{position:fixed;top:12px;right:12px;font:600 14px/1 Barlow,sans-serif;padding:7px 11px;border-radius:999px;background:#0009;color:#fff;opacity:.75;z-index:5;pointer-events:none}
+.tvlive{position:fixed;top:12px;right:12px;font:600 14px/1 Inter,sans-serif;padding:7px 11px;border-radius:999px;background:#0009;color:#fff;opacity:.75;z-index:5;pointer-events:none}
 .tvlive.ok{color:#7ee2a2}.tvlive.bad{color:#ff8a7a}
 @media (prefers-reduced-motion:reduce){.pill.bad{animation:none}}
-.rbig{flex:1;border:0;border-radius:28px;background:#c5d1b8;color:#2f3437;font:700 clamp(56px,16vw,96px)/1 'Barlow Condensed',sans-serif}
-.rback{height:96px;flex:none;border:0;border-radius:22px;background:#2a2e36;color:#eceae4;font:700 34px/1 'Barlow Condensed',sans-serif}
+.rbig{flex:1;border:0;border-radius:28px;background:#c5d1b8;color:#2f3437;font:700 clamp(56px,16vw,96px)/1 Sora,sans-serif}
+.rback{height:96px;flex:none;border:0;border-radius:22px;background:#2a2e36;color:#eceae4;font:700 34px/1 Sora,sans-serif}
 .rbig:active,.rback:active{transform:scale(.98)}
 .rbig:focus-visible,.rback:focus-visible{outline:3px solid #fff}
 .rbig:disabled,.rback:disabled{opacity:.35}
 /* Grammatik-Markierung */
 mark.g{background:transparent;color:inherit;border-bottom:2px solid var(--c,#ffcc29);padding:0 1px}
-mark.g sup{font:600 11px/1 Barlow,sans-serif;color:var(--c,#ffcc29);margin-left:3px;white-space:nowrap;vertical-align:super}
+mark.g sup{font:600 11px/1 Inter,sans-serif;color:var(--c,#ffcc29);margin-left:3px;white-space:nowrap;vertical-align:super}
 .nomark mark.g{border-bottom:0}.nomark mark.g sup{display:none}
 .L1{--c:#ff8a65}.L2{--c:#ffcc29}.L3{--c:#7bd88f}.L4{--c:#6cb6ff}.L5{--c:#d29bff}.L6{--c:#ff7eb6}.L7{--c:#4fd1c5}
 #script .L1{--c:#c2410c}#script .L2{--c:#a16207}#script .L3{--c:#15803d}#script .L4{--c:#1d4ed8}#script .L5{--c:#7e22ce}#script .L6{--c:#be185d}#script .L7{--c:#0f766e}
@@ -170,9 +171,9 @@ mark.g sup{font:600 11px/1 Barlow,sans-serif;color:var(--c,#ffcc29);margin-left:
 
 /* ---------- Skript ---------- */
 #script{max-width:860px;margin:0 auto;padding:28px max(5vw,16px) 80px}
-#script h1{font:700 44px/1.05 'Barlow Condensed',sans-serif;margin:8px 0 8px;text-wrap:balance}
-#script h2{font:700 30px/1.1 'Barlow Condensed',sans-serif;margin:44px 0 12px;padding-top:12px;border-top:3px solid var(--fg)}
-#script h3{font:600 19px/1.2 Barlow,sans-serif;margin:26px 0 8px}
+#script h1{font:700 44px/1.05 Sora,sans-serif;margin:8px 0 8px;text-wrap:balance}
+#script h2{font:700 30px/1.1 Sora,sans-serif;margin:44px 0 12px;padding-top:12px;border-top:3px solid var(--fg)}
+#script h3{font:600 19px/1.2 Inter,sans-serif;margin:26px 0 8px}
 #script .es{color:var(--mute)}
 #script p{margin:0 0 12px}
 .nav{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 6px}
@@ -216,111 +217,130 @@ ul.tips{padding-left:20px}ul.tips li{margin-bottom:10px}
   <div class="card">
     <h1>Wohnen in Deutschland</h1>
     <div class="sub">WG, Wohnheim oder alleine?</div>
-    <div class="who">Erick · Deutschkurs B1 · 14.12.2026</div>
+    <div class="who"><span>Erick</span><span>Deutschkurs B1</span><span>14.12.2026</span></div>
   </div>
 </div>
 
 <div class="slide s1" data-t="Mein Weg">
   <div class="no">1</div>
+  <div class="kick">Überblick</div>
   <h2>Mein Weg</h2>
   <div class="path">
-    <div class="stop"><div class="pic"><img src="img/lima.jpg" alt="Lima, Surco" style="object-position:62% 50%"></div><b>Peru</b><span>Lima · Studio</span></div>
-    <div class="stop"><div class="pic"><img src="img/wg-haus.jpg" alt="Haus der WG in Bad Vilbel"></div><b>WG</b><span>Bad Vilbel</span></div>
-    <div class="stop"><div class="pic"><img src="img/wohnheim.jpg" alt="Mein Zimmer im Wohnheim"></div><b>Wohnheim</b><span>Frankfurt</span></div>
-    <div class="stop"><div class="pic me"><svg viewBox="0 0 120 120" width="150" height="150" aria-hidden="true"><path d="M20 30h80a10 10 0 0 1 10 10v40a10 10 0 0 1-10 10H55l-22 18v-18H20a10 10 0 0 1-10-10V40a10 10 0 0 1 10-10z" fill="#f4efe6"/><circle cx="40" cy="60" r="7" fill="#6d5a55"/><circle cx="60" cy="60" r="7" fill="#6d5a55"/><circle cx="80" cy="60" r="7" fill="#6d5a55"/></svg></div><b>Meinung</b><span>Was passt zu mir?</span></div>
+    <div class="stop"><div class="pic"><img src="img/lima.jpg" alt="Lima, Surco" style="object-position:62% 50%"><div class="st">1</div></div><b>Peru</b><span>Lima · Studio</span></div>
+    <div class="stop"><div class="pic"><img src="img/wg-haus.jpg" alt="Haus der WG in Bad Vilbel"><div class="st">2</div></div><b>WG</b><span>Bad Vilbel</span></div>
+    <div class="stop"><div class="pic"><img src="img/wohnheim.jpg" alt="Mein Zimmer im Wohnheim"><div class="st">3</div></div><b>Wohnheim</b><span>Frankfurt</span></div>
+    <div class="stop"><div class="pic me"><svg viewBox="0 0 120 120" width="150" height="150" aria-hidden="true"><path d="M20 30h80a10 10 0 0 1 10 10v40a10 10 0 0 1-10 10H55l-22 18v-18H20a10 10 0 0 1-10-10V40a10 10 0 0 1 10-10z" fill="#fffaf3"/><circle cx="40" cy="60" r="7" fill="#a86a60"/><circle cx="60" cy="60" r="7" fill="#c9a6b8"/><circle cx="80" cy="60" r="7" fill="#7f9a72"/></svg><div class="st">4</div></div><b>Meinung</b><span>Was passt zu mir?</span></div>
   </div>
 </div>
 
 <div class="slide s2" data-t="Peru">
-  <div class="no" style="color:#f4efe6">2</div>
-  <div class="top"><img src="img/lima.jpg" alt="Lima, Santiago de Surco"><div class="tag">Lima · Santiago de Surco</div></div>
-  <div class="low">
-    <div class="vsbox pe">
-      <svg viewBox="0 0 200 150" aria-hidden="true"><path d="M20 130V40l80-25 80 25v90z" fill="none" stroke="#6d5a55" stroke-width="6" stroke-linejoin="round"/><line x1="20" y1="130" x2="180" y2="130" stroke="#6d5a55" stroke-width="6"/></svg>
-      <div><h3>Peru: leer</h3><p>Bett, Möbel, Herd: alles selbst kaufen</p></div>
-    </div>
-    <div class="vsbox de">
-      <svg viewBox="0 0 200 150" aria-hidden="true"><path d="M20 130V40l80-25 80 25v90z" fill="none" stroke="#4d6343" stroke-width="6" stroke-linejoin="round"/><rect x="36" y="92" width="70" height="26" rx="6" fill="#4d6343"/><rect x="36" y="80" width="22" height="14" rx="4" fill="#4d6343"/><rect x="122" y="76" width="44" height="8" rx="3" fill="#4d6343"/><rect x="126" y="84" width="6" height="34" fill="#4d6343"/><rect x="156" y="84" width="6" height="34" fill="#4d6343"/></svg>
-      <div><h3>Deutschland: möbliert</h3><p>Einziehen und fertig</p></div>
-    </div>
+  <div class="no">2</div>
+  <div><div class="kick">Peru und Deutschland</div><h2>Was ist im Zimmer?</h2></div>
+  <div class="scale">
+    <svg viewBox="0 0 1408 640" role="img" aria-label="Waage: Peru links leicht und leer, Deutschland rechts schwer und möbliert">
+      <defs>
+        <linearGradient id="gPole" x1="0" x2="1"><stop offset="0" stop-color="#cbb8a8"/><stop offset="1" stop-color="#a99485"/></linearGradient>
+        <linearGradient id="gPanL" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6e2dc"/><stop offset="1" stop-color="#e2b9b0"/></linearGradient>
+        <linearGradient id="gPanR" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e6efe0"/><stop offset="1" stop-color="#bcd0b0"/></linearGradient>
+        <filter id="sh" x="-20%" y="-20%" width="140%" height="160%"><feDropShadow dx="0" dy="14" stdDeviation="14" flood-color="#5a463d" flood-opacity=".25"/></filter>
+      </defs>
+      <ellipse cx="704" cy="610" rx="170" ry="16" fill="#5a463d" opacity=".12"/>
+      <path d="M664 600 h80 l-14 -30 h-52z" fill="url(#gPole)"/>
+      <rect x="690" y="110" width="28" height="462" rx="10" fill="url(#gPole)"/>
+      <circle cx="704" cy="104" r="24" fill="#a99485"/>
+      <g transform="rotate(8 704 104)"><rect x="314" y="96" width="780" height="18" rx="9" fill="#b6a191" filter="url(#sh)"/></g>
+      <circle cx="704" cy="104" r="14" fill="#8f7a6b"/>
+      <g stroke="#a99485" stroke-width="3.5" fill="none"><path d="M336 62 L262 210 M336 62 L410 210"/><path d="M1069 165 L995 313 M1069 165 L1143 313"/></g>
+      <circle cx="336" cy="62" r="7" fill="#8f7a6b"/><circle cx="1069" cy="165" r="7" fill="#8f7a6b"/>
+      <!-- links: leicht, oben, leer -->
+      <path d="M246 210 h180 a90 28 0 0 1 -180 0z" fill="url(#gPanL)" filter="url(#sh)"/>
+      <ellipse cx="336" cy="210" rx="90" ry="14" fill="#f9ece8"/>
+      <path d="M296 202 v-56 l40 -24 l40 24 v56" fill="none" stroke="#a86a60" stroke-width="5" stroke-dasharray="10 8" stroke-linejoin="round"/>
+      <!-- rechts: schwer, unten, möbliert -->
+      <path d="M979 313 h180 a90 28 0 0 1 -180 0z" fill="url(#gPanR)" filter="url(#sh)"/>
+      <ellipse cx="1069" cy="313" rx="90" ry="14" fill="#eef4ea"/>
+      <g fill="#5f7d53">
+        <rect x="992" y="272" width="80" height="30" rx="8"/><rect x="992" y="258" width="24" height="18" rx="5"/>
+        <rect x="1084" y="232" width="54" height="72" rx="6"/><rect x="1092" y="242" width="38" height="10" rx="3" fill="#e6efe0"/><circle cx="1101" cy="278" r="5" fill="#e6efe0"/><circle cx="1121" cy="278" r="5" fill="#e6efe0"/>
+        <path d="M1040 222 h26 l-6 22 h-14z"/><rect x="1051" y="244" width="4" height="28"/>
+      </g>
+    </svg>
+    <div class="pan l"><h3>Peru: leer</h3><p>Bett, Möbel, Herd:<br>alles selbst kaufen</p></div>
+    <div class="pan r"><h3>Deutschland: möbliert</h3><p>Einziehen und fertig</p></div>
   </div>
 </div>
 
 <div class="slide s3" data-t="WG in Bad Vilbel">
   <div class="no">3</div>
-  <div class="duo">
-    <figure><img class="ph" src="img/wg-haus.jpg" alt="Das Haus der WG in Bad Vilbel"><figcaption>Bad Vilbel</figcaption></figure>
-    <figure><img class="ph" src="img/wg-zimmer.jpg" alt="Mein WG-Zimmer mit Umzugskartons"><figcaption>Mein Zimmer</figcaption></figure>
-  </div>
-  <div class="side">
+  <figure><img class="ph" src="img/wg-haus.jpg" alt="Das Haus der WG in Bad Vilbel"><div class="cap">Bad Vilbel</div></figure>
+  <div>
     <div class="kick">WG · seit September 2025</div>
     <div class="num">650 €</div>
     <div class="unit">pro Monat</div>
-    <div><span class="chip">4 Mitbewohner</span><span class="chip">Küche + Bad teilen</span><span class="chip">Deutsch üben</span></div>
+    <div><span class="chip"><i></i>4 Mitbewohner</span><span class="chip"><i></i>Küche + Bad teilen</span><span class="chip"><i></i>Deutsch üben</span></div>
   </div>
 </div>
 
 <div class="slide s4" data-t="Die Suche">
   <div class="no">4</div>
+  <div class="kick">Studierendenwerk Frankfurt</div>
   <h2>Die Suche</h2>
   <div class="tl">
-    <div class="st"><div class="dot">1</div><b>Bewerbung</b><span>Studierendenwerk, alle Wohnformen</span></div>
-    <div class="st"><div class="dot">6</div><b>Monate warten</b><span>bis die E-Mail kommt</span></div>
-    <div class="st"><div class="dot">€</div><b>Kaution + Miete</b><span>dann beginnt der Vertrag</span></div>
-    <div class="st"><div class="dot">✓</div><b>Mein Zimmer</b><span>seit April</span></div>
+    <div class="stp glass"><span class="step">1</span><div class="ic">✎</div><b>Bewerbung</b><span>alle Wohnformen angekreuzt</span></div>
+    <div class="stp glass"><span class="step">2</span><div class="ic">6</div><b>Monate warten</b><span>bis die E-Mail kommt</span></div>
+    <div class="stp glass"><span class="step">3</span><div class="ic">€</div><b>Kaution + Miete</b><span>dann beginnt der Vertrag</span></div>
+    <div class="stp glass done"><span class="step">4</span><div class="ic"><svg viewBox="0 0 24 24" width="40" height="40" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="#3b3f42" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div><b>Mein Zimmer</b><span>seit April</span></div>
   </div>
 </div>
 
 <div class="slide s5" data-t="Wohnheim in Frankfurt">
   <div class="no">5</div>
-  <div class="pic"><img class="ph" src="img/wohnheim.jpg" alt="Mein Zimmer im Wohnheim"></div>
+  <div class="pics">
+    <figure class="big"><img class="ph" src="img/wh-zimmer.jpg" alt="Zimmer im Wohnheim, Foto des Studierendenwerks"><div class="cap">Zimmer</div></figure>
+    <figure><img class="ph" src="img/wh-kueche.jpg" alt="Gemeinschaftsküche im Wohnheim, Foto des Studierendenwerks"><div class="cap">Küche</div></figure>
+    <figure><img class="ph" src="img/wohnheim.jpg" alt="Mein Zimmer heute" style="object-position:60% 50%"><div class="cap">Mein Zimmer heute</div></figure>
+  </div>
   <div>
-    <div class="kick">Wohnheim · Studierendenwerk Frankfurt</div>
-    <h2 style="margin-bottom:26px">Mein Wohnheim</h2>
+    <div class="kick">Wohnheim · seit April</div>
+    <h2 style="margin-bottom:30px">Mein Wohnheim</h2>
     <div class="facts">
-      <div class="f hi"><b>360 €</b><span>fast die Hälfte</span></div>
-      <div class="f"><b>18 m²</b><span>mein Zimmer</span></div>
-      <div class="f"><b>Eigenes Bad</b><span>nur die Küche teilen</span></div>
-      <div class="f"><b>15 Leute</b><span>auf meinem Flur</span></div>
-      <div class="f"><b>1 Min.</b><span>U7 Fischstein</span></div>
-      <div class="f"><b>Niddapark</b><span>Eichhörnchen im Sommer</span></div>
+      <div class="f glass hi"><b>360 €</b><span>fast die Hälfte</span></div>
+      <div class="f glass"><b>18 m²</b><span>mein Zimmer</span></div>
+      <div class="f glass"><b>Eigenes Bad</b><span>nur die Küche teilen</span></div>
+      <div class="f glass"><b>15 Leute</b><span>auf meinem Flur</span></div>
+      <div class="f glass"><b>1 Min.</b><span>U7 Fischstein</span></div>
+      <div class="f glass"><b>Niddapark</b><span>Eichhörnchen im Sommer</span></div>
     </div>
-    <div class="heart"><span aria-hidden="true">💔</span> Vorsicht mit Dates auf dem Flur</div>
   </div>
 </div>
 
 <div class="slide s6" data-t="Meine Meinung">
   <div class="no">6</div>
+  <div class="kick">Vergleich</div>
   <h2>Meine Meinung</h2>
-  <div class="cmp">
-    <div class="h"></div><div class="h">WG</div><div class="h win">Wohnheim<small>Meine Wahl</small></div><div class="h">Alleine</div>
-    <div class="k">Preis</div><div><span class="bar"><i style="width:45%"></i></span><em>teuer</em></div><div class="win"><span class="bar"><i style="width:95%"></i></span><em>günstig</em></div><div><span class="bar"><i style="width:12%"></i></span><em>am teuersten</em></div>
-    <div class="k">Freiheit</div><div><span class="bar"><i style="width:40%"></i></span><em>wenig</em></div><div class="win"><span class="bar"><i style="width:80%"></i></span><em>unabhängig</em></div><div><span class="bar"><i style="width:100%"></i></span><em>total</em></div>
-    <div class="k">Kontakt</div><div><span class="bar"><i style="width:100%"></i></span><em>sehr gesellig</em></div><div class="win"><span class="bar"><i style="width:60%"></i></span><em>wenn ich will</em></div><div><span class="bar"><i style="width:15%"></i></span><em>wenig</em></div>
+  <div class="cards">
+    <div class="opt glass"><h3>WG</h3><ul>
+      <li><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="#f1d6cf"/><path d="M14 14l12 12M26 14L14 26" stroke="#a86a60" stroke-width="3" stroke-linecap="round"/></svg>teuer: 650 €</li>
+      <li><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="#f1d6cf"/><path d="M14 14l12 12M26 14L14 26" stroke="#a86a60" stroke-width="3" stroke-linecap="round"/></svg>wenig Freiheit</li>
+      <li><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="#d9e7cf"/><path d="M12.5 20.5l5 5 10-11" fill="none" stroke="#4f6c44" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>sehr gesellig</li></ul></div>
+    <div class="opt glass win"><h3>Wohnheim <span class="badge">Meine Wahl</span></h3><ul>
+      <li><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="#c3d8b6"/><path d="M12.5 20.5l5 5 10-11" fill="none" stroke="#4f6c44" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>günstig: 360 €</li>
+      <li><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="#c3d8b6"/><path d="M12.5 20.5l5 5 10-11" fill="none" stroke="#4f6c44" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>unabhängig</li>
+      <li><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="#c3d8b6"/><path d="M12.5 20.5l5 5 10-11" fill="none" stroke="#4f6c44" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>Kontakt, wenn ich will</li></ul></div>
+    <div class="opt glass"><h3>Alleine</h3><ul>
+      <li><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="#f1d6cf"/><path d="M14 14l12 12M26 14L14 26" stroke="#a86a60" stroke-width="3" stroke-linecap="round"/></svg>am teuersten</li>
+      <li><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="#d9e7cf"/><path d="M12.5 20.5l5 5 10-11" fill="none" stroke="#4f6c44" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>totale Freiheit</li>
+      <li><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="#f1d6cf"/><path d="M14 14l12 12M26 14L14 26" stroke="#a86a60" stroke-width="3" stroke-linecap="round"/></svg>oft allein</li></ul></div>
   </div>
 </div>
 
 <div class="slide s7" data-t="Zukunft">
-  <svg class="land" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Zeichnung: kleines Dorf mit Kirche vor den Bergen">
-    <defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cfdbe2"/><stop offset="1" stop-color="#eef0ea"/></linearGradient></defs>
-    <rect width="1600" height="900" fill="url(#sky)"/>
-    <path d="M0 560 L230 300 L360 420 L560 170 L760 430 L900 300 L1120 520 L1300 250 L1600 540 V900 H0Z" fill="#9fb2c2"/>
-    <path d="M510 228 L560 170 L612 236 L585 222 L560 240 L535 222Z M1255 300 L1300 250 L1348 305 L1322 292 L1300 310 L1278 292Z M200 336 L230 300 L262 338 L246 330 L230 344 L214 330Z" fill="#f4f5f2"/>
-    <path d="M0 640 C300 560 520 610 800 590 C1080 570 1300 600 1600 580 V900 H0Z" fill="#b9c7ae"/>
-    <path d="M0 720 C360 660 700 700 1000 690 C1250 680 1420 700 1600 690 V900 H0Z" fill="#a8b89a"/>
-    <g transform="translate(560 470) scale(1.6)">
-      <rect x="0" y="40" width="44" height="110" fill="#f4efe6"/><path d="M-4 42 L22 -6 L48 42Z" fill="#a0605a"/><ellipse cx="22" cy="-14" rx="14" ry="16" fill="#7c6a5a"/><rect x="20" y="-44" width="4" height="22" fill="#7c6a5a"/>
-      <rect x="44" y="80" width="110" height="70" fill="#f4efe6"/><path d="M40 82 L99 44 L158 82Z" fill="#a0605a"/>
-      <rect x="180" y="96" width="90" height="56" fill="#efe5d5"/><path d="M174 98 L225 66 L276 98Z" fill="#8d6e63"/><rect x="214" y="118" width="18" height="22" fill="#9fb2c2"/>
-      <rect x="-130" y="100" width="100" height="56" fill="#efe5d5"/><path d="M-136 102 L-80 68 L-24 102Z" fill="#8d6e63"/><rect x="-96" y="120" width="18" height="22" fill="#9fb2c2"/>
-    </g>
-    <g fill="#7f9673"><circle cx="1360" cy="690" r="34"/><circle cx="1400" cy="700" r="26"/><circle cx="940" cy="700" r="28"/><circle cx="300" cy="730" r="40"/></g>
-  </svg>
+  <img class="bg" src="img/dorf.jpg" alt="Kleines Dorf zwischen grünen Hügeln">
   <div class="no">7</div>
   <div class="txt">
     <div class="kick">In Zukunft</div>
     <h2>Ein Dorf in Süddeutschland, nah an den Bergen</h2>
-    <span class="chip">Auto oder Motorrad</span><span class="chip">Keine perfekte Wohnform</span>
+    <span class="chip"><i></i>Auto oder Motorrad</span><br><span class="chip"><i></i>Keine perfekte Wohnform</span>
   </div>
   <div class="thanks">Danke!</div>
 </div>
