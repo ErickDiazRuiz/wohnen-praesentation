@@ -125,12 +125,13 @@ button{font:inherit;cursor:pointer}
 .s7{padding:0;background:#6f8a60}
 .s7 .bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .s7 .bg{object-position:50% 60%}
-.s7:after{content:"";position:absolute;inset:0 0 auto 0;height:300px;background:linear-gradient(180deg,#1c2a3a40,#0000)}
-.s7 .txt{position:absolute;z-index:1;left:64px;top:56px;padding:24px 32px;border-radius:24px}
-.s7 .txt .kick{margin-bottom:10px}
-.s7 .txt b{font:600 40px/1.1 Sora,sans-serif;letter-spacing:-1px}
-.s7 .thanks{position:absolute;z-index:1;right:64px;top:56px;padding:22px 44px;border-radius:26px;font:700 96px/1 Sora,sans-serif;letter-spacing:-3px;background:linear-gradient(160deg,#ffffffe0,#ffffffa6);border:1px solid #fff;box-shadow:0 30px 60px -28px #1c2a3a99}
-.s7 .thanks span{background:linear-gradient(135deg,#b06a60,#4f6c44);-webkit-background-clip:text;background-clip:text;color:transparent}
+.s7:after{content:"";position:absolute;inset:0 0 auto 0;height:380px;background:linear-gradient(180deg,#0f1e2e8c 0%,#0f1e2e40 55%,#0000 100%)}
+.s7 .txt{position:absolute;z-index:1;left:72px;top:64px;color:#fff;text-shadow:0 2px 18px #0009}
+.s7 .txt .kick{color:#ffffffd9;margin-bottom:12px}
+.s7 .txt .kick:before{background:linear-gradient(90deg,#f3c9bf,#cfe3c2)}
+.s7 .txt b{display:block;font:600 48px/1.1 Sora,sans-serif;letter-spacing:-1.5px}
+.s7 .thanks{position:absolute;z-index:1;right:72px;top:40px;font:700 132px/1 Sora,sans-serif;letter-spacing:-5px;color:#fff;text-shadow:0 2px 6px #0f1e2e66,0 8px 40px #0f1e2eb3}
+.s7 .thanks span{color:#fff}
 .s7 .no{top:auto;bottom:40px}
 .s7 .no{z-index:1}
 /* Leinwand-Leiste */
@@ -217,7 +218,7 @@ ul.tips{padding-left:20px}ul.tips li{margin-bottom:10px}
 <section id="screen" class="view" aria-label="Präsentation">
 <div id="stage">
 <div class="slide s0" data-t="Titel">
-  <img class="bg" src="img/cover.jpg" alt="">
+  <img class="bg" src="img/cover.jpg?v=8" alt="">
   <div class="card">
     <h1>Wohnen in Deutschland</h1>
     <div class="sub">WG, Wohnheim oder alleine?</div>
@@ -230,9 +231,9 @@ ul.tips{padding-left:20px}ul.tips li{margin-bottom:10px}
   <div class="kick">Überblick</div>
   <h2>Mein Weg</h2>
   <div class="path">
-    <div class="stop"><div class="pic"><img src="img/lima.jpg" alt="Lima, Surco" style="object-position:62% 50%"><div class="st">1</div></div><b>Peru</b><span>Lima · Studio</span></div>
-    <div class="stop"><div class="pic"><img src="img/wg-haus.jpg" alt="Haus der WG in Bad Vilbel"><div class="st">2</div></div><b>WG</b><span>Bad Vilbel</span></div>
-    <div class="stop"><div class="pic"><img src="img/wohnheim.jpg" alt="Mein Zimmer im Wohnheim"><div class="st">3</div></div><b>Wohnheim</b><span>Frankfurt</span></div>
+    <div class="stop"><div class="pic"><img src="img/lima.jpg?v=8" alt="Lima, Surco" style="object-position:62% 50%"><div class="st">1</div></div><b>Peru</b><span>Lima · Studio</span></div>
+    <div class="stop"><div class="pic"><img src="img/wg-haus.jpg?v=8" alt="Haus der WG in Bad Vilbel"><div class="st">2</div></div><b>WG</b><span>Bad Vilbel</span></div>
+    <div class="stop"><div class="pic"><img src="img/wohnheim.jpg?v=8" alt="Mein Zimmer im Wohnheim"><div class="st">3</div></div><b>Wohnheim</b><span>Frankfurt</span></div>
     <div class="stop"><div class="pic me"><svg viewBox="0 0 120 120" width="150" height="150" aria-hidden="true"><path d="M20 30h80a10 10 0 0 1 10 10v40a10 10 0 0 1-10 10H55l-22 18v-18H20a10 10 0 0 1-10-10V40a10 10 0 0 1 10-10z" fill="#fffaf3"/><circle cx="40" cy="60" r="7" fill="#a86a60"/><circle cx="60" cy="60" r="7" fill="#c9a6b8"/><circle cx="80" cy="60" r="7" fill="#7f9a72"/></svg><div class="st">4</div></div><b>Meinung</b><span>Was passt zu mir?</span></div>
   </div>
 </div>
@@ -276,7 +277,7 @@ ul.tips{padding-left:20px}ul.tips li{margin-bottom:10px}
 
 <div class="slide s3" data-t="WG in Bad Vilbel">
   <div class="no">3</div>
-  <figure><img class="ph" src="img/wg-haus.jpg" alt="Das Haus der WG in Bad Vilbel"><div class="cap">Bad Vilbel</div></figure>
+  <figure><img class="ph" src="img/wg-haus.jpg?v=8" alt="Das Haus der WG in Bad Vilbel"><div class="cap">Bad Vilbel</div></figure>
   <div>
     <div class="kick">WG · seit September 2025</div>
     <div class="num">650 €</div>
@@ -300,9 +301,9 @@ ul.tips{padding-left:20px}ul.tips li{margin-bottom:10px}
 <div class="slide s5" data-t="Wohnheim in Frankfurt">
   <div class="no">5</div>
   <div class="pics">
-    <figure class="big"><img class="ph" src="img/wh-zimmer.jpg" alt="Zimmer im Wohnheim, Foto des Studierendenwerks"><div class="cap">Zimmer</div></figure>
-    <figure><img class="ph" src="img/wh-kueche.jpg" alt="Gemeinschaftsküche im Wohnheim, Foto des Studierendenwerks"><div class="cap">Küche</div></figure>
-    <figure><img class="ph" src="img/wohnheim.jpg" alt="Mein Zimmer heute" style="object-position:60% 50%"><div class="cap">Mein Zimmer heute</div></figure>
+    <figure class="big"><img class="ph" src="img/wh-zimmer.jpg?v=8" alt="Zimmer im Wohnheim, Foto des Studierendenwerks"><div class="cap">Zimmer</div></figure>
+    <figure><img class="ph" src="img/wh-kueche.jpg?v=8" alt="Gemeinschaftsküche im Wohnheim, Foto des Studierendenwerks"><div class="cap">Küche</div></figure>
+    <figure><img class="ph" src="img/wohnheim.jpg?v=8" alt="Mein Zimmer heute" style="object-position:60% 50%"><div class="cap">Mein Zimmer heute</div></figure>
   </div>
   <div>
     <div class="kick">Wohnheim · seit April</div>
@@ -339,9 +340,9 @@ ul.tips{padding-left:20px}ul.tips li{margin-bottom:10px}
 </div>
 
 <div class="slide s7" data-t="Zukunft">
-  <img class="bg" src="img/dorf.jpg" alt="Dorf im Tal zwischen bewaldeten Bergen">
+  <img class="bg" src="img/dorf-schwarzwald.jpg?v=8" alt="Dorf im Tal zwischen bewaldeten Bergen">
   <div class="no">7</div>
-  <div class="txt glass"><div class="kick">In Zukunft</div><b>Ein Dorf in Süddeutschland</b></div>
+  <div class="txt"><div class="kick">In Zukunft</div><b>Ein Dorf in Süddeutschland</b></div>
   <div class="thanks"><span>Danke!</span></div>
 </div>
 
